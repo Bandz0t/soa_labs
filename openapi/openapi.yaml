@@ -41,6 +41,108 @@ paths: {}
 
 components:
   schemas:
+    MusicBandInput:
+      type: object
+      description: |
+        Данные для создания или полного обновления музыкальной группы.
+        id и creationDate назначаются сервером и не входят в модель запроса.
+        Необязательные numberOfParticipants, genre и frontMan могут быть null;
+        в XML null передаётся отсутствием соответствующего элемента.
+      required:
+        - name
+        - coordinates
+      xml:
+        name: musicBand
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: Название группы; обязательная непустая строка.
+          example: Northern Lights
+        coordinates:
+          $ref: '#/components/schemas/Coordinates'
+        numberOfParticipants:
+          type: integer
+          format: int64
+          minimum: 1
+          nullable: true
+          description: Число участников; если задано, строго больше 0.
+          example: 5
+        genre:
+          description: Музыкальный жанр; может отсутствовать или быть null.
+          anyOf:
+            - $ref: '#/components/schemas/MusicGenre'
+            - type: string
+              nullable: true
+              enum: [null]
+          xml:
+            name: genre
+        frontMan:
+          description: Фронтмен группы; может отсутствовать или быть null.
+          anyOf:
+            - $ref: '#/components/schemas/Person'
+            - type: object
+              nullable: true
+              enum: [null]
+          xml:
+            name: frontMan
+      example:
+        name: Northern Lights
+        coordinates:
+          x: 120
+          y: 45.5
+        numberOfParticipants: 5
+        genre: SOUL
+        frontMan:
+          name: Alex Rivers
+          weight: 74
+          location:
+            x: 59.9342802
+            y: 30
+            name: Санкт-Петербург
+
+    MusicBand:
+      type: object
+      description: Музыкальная группа с уникальным идентификатором и датой создания, назначенными сервером.
+      xml:
+        name: musicBand
+      allOf:
+        - $ref: '#/components/schemas/MusicBandInput'
+        - type: object
+          required:
+            - id
+            - creationDate
+          properties:
+            id:
+              type: integer
+              format: int32
+              minimum: 1
+              readOnly: true
+              description: Уникальный положительный идентификатор, автоматически назначаемый сервером.
+              example: 42
+            creationDate:
+              type: string
+              format: date-time
+              readOnly: true
+              description: Автоматически установленная дата создания в формате RFC 3339 (ISO 8601) с часовым поясом.
+              example: '2026-10-19T11:30:00Z'
+      example:
+        id: 42
+        name: Northern Lights
+        coordinates:
+          x: 120
+          y: 45.5
+        creationDate: '2026-10-19T11:30:00Z'
+        numberOfParticipants: 5
+        genre: SOUL
+        frontMan:
+          name: Alex Rivers
+          weight: 74
+          location:
+            x: 59.9342802
+            y: 30
+            name: Санкт-Петербург
+
     ErrorResponse:
       type: object
       description: |
