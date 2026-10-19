@@ -32,7 +32,7 @@
 | **TASK-11** | Сервис 2: Схема награждения и `POST /grammy/band/{band-id}/reward/{genre}` | `agy` | `task/11-grammy-reward-genre` | `DONE` | [#11](https://github.com/Bandz0t/soa_labs/pull/11) | TASK-10 |
 | **TASK-12** | Примеры XML-пейлоадов и валидация OpenAPI спецификации линтером | `openai` | `task/12-xml-examples-and-validation` | `DONE` | [#12](https://github.com/Bandz0t/soa_labs/pull/12) | TASK-07, TASK-09, TASK-11 |
 | **TASK-13** | Настройка автономного Swagger UI бандла под спецификацию | `agy` | `task/13-swagger-ui-setup` | `DONE` | [#13](https://github.com/Bandz0t/soa_labs/pull/13) | TASK-12 |
-| **TASK-14** | Подробные описания методов, тегов и документация операций в Swagger UI | `openai` | `task/14-swagger-docs-enrichment` | `PR_OPEN` | [#15](https://github.com/Bandz0t/soa_labs/pull/15) | TASK-13 |
+| **TASK-14** | Подробные описания методов, тегов и документация операций в Swagger UI | `openai` | `task/14-swagger-docs-enrichment` | `DONE` | [#15](https://github.com/Bandz0t/soa_labs/pull/15) | TASK-13 |
 | **TASK-15** | Скрипт автоматического деплоя на Helios (`scripts/deploy-helios.sh`) | `agy` | `task/15-helios-deploy-script` | `DONE` | [#14](https://github.com/Bandz0t/soa_labs/pull/14) | TASK-13 |
 | **TASK-16** | Сквозное тестирование развертывания на Helios и финальный отчет | `openai` | `task/16-helios-e2e-review` | `TODO` | - | TASK-15, TASK-14 |
 
