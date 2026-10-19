@@ -18,6 +18,7 @@ window.onload = function() {
     filter: true,
     showExtensions: true,
     showCommonExtensions: true,
-    tryItOutEnabled: true
+    tryItOutEnabled: true,
+    validatorUrl: null
   });
 };
