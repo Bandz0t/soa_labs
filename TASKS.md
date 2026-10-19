@@ -19,22 +19,22 @@
 
 | ID | Название задачи | Исполнитель | Ветка | Статус | PR | Зависимости |
 | :---: | :--- | :---: | :--- | :---: | :---: | :---: |
-| **TASK-01** | Каркас OpenAPI 3.0 и структура каталогов | `agy` | `task/01-openapi-skeleton` | `TODO` | - | - |
-| **TASK-02** | XML-схема ошибок `ErrorResponse` и коды HTTP | `openai` | `task/02-error-response-schema` | `TODO` | - | TASK-01 |
-| **TASK-03** | Схемы базовых моделей (`Coordinates`, `Location`, `Person`, `MusicGenre`) | `agy` | `task/03-base-domain-schemas` | `TODO` | - | TASK-01 |
-| **TASK-04** | Схемы `MusicBand` и `MusicBandInput` с XML-разметкой и валидацией | `openai` | `task/04-musicband-schemas` | `TODO` | - | TASK-03 |
-| **TASK-05** | Эндпоинты CRUD: `POST /bands` и `GET /bands/{id}` | `agy` | `task/05-crud-create-read` | `TODO` | - | TASK-04, TASK-02 |
-| **TASK-06** | Эндпоинты CRUD: `PUT /bands/{id}` и `DELETE /bands/{id}` | `openai` | `task/06-crud-update-delete` | `TODO` | - | TASK-04, TASK-02 |
-| **TASK-07** | Эндпоинт коллекции: `GET /bands` (фильтрация, сортировка, пагинация) | `agy` | `task/07-collection-get-query` | `TODO` | - | TASK-04 |
-| **TASK-08** | Спец. операция: `GET /bands/frontmen/unique` | `openai` | `task/08-unique-frontmen` | `TODO` | - | TASK-04 |
-| **TASK-09** | Спец. операции: `GET /bands/participants/sum` и `GET /bands/search/by-name-prefix` | `agy` | `task/09-participants-sum-and-prefix` | `TODO` | - | TASK-04 |
-| **TASK-10** | Сервис 2: Эндпоинт `POST /grammy/band/{band-id}/participants/remove` | `openai` | `task/10-grammy-remove-participant` | `TODO` | - | TASK-05 |
-| **TASK-11** | Сервис 2: Схема награждения и `POST /grammy/band/{band-id}/reward/{genre}` | `agy` | `task/11-grammy-reward-genre` | `TODO` | - | TASK-10 |
-| **TASK-12** | Примеры XML-пейлоадов и валидация OpenAPI спецификации линтером | `openai` | `task/12-xml-examples-and-validation` | `TODO` | - | TASK-07, TASK-09, TASK-11 |
-| **TASK-13** | Настройка автономного Swagger UI бандла под спецификацию | `agy` | `task/13-swagger-ui-setup` | `TODO` | - | TASK-12 |
-| **TASK-14** | Подробные описания методов, тегов и документация операций в Swagger UI | `openai` | `task/14-swagger-docs-enrichment` | `TODO` | - | TASK-13 |
-| **TASK-15** | Скрипт автоматического деплоя на Helios (`scripts/deploy-helios.sh`) | `agy` | `task/15-helios-deploy-script` | `TODO` | - | TASK-13 |
-| **TASK-16** | Сквозное тестирование развертывания на Helios и финальный отчет | `openai` | `task/16-helios-e2e-review` | `TODO` | - | TASK-15, TASK-14 |
+| **TASK-01** | Каркас OpenAPI 3.0 и структура каталогов | `agy` | `task/01-openapi-skeleton` | `DONE` | [#1](https://github.com/Bandz0t/soa_labs/pull/1) | - |
+| **TASK-02** | XML-схема ошибок `ErrorResponse` и коды HTTP | `openai` | `task/02-error-response-schema` | `DONE` | [#2](https://github.com/Bandz0t/soa_labs/pull/2) | TASK-01 |
+| **TASK-03** | Схемы базовых моделей (`Coordinates`, `Location`, `Person`, `MusicGenre`) | `agy` | `task/03-base-domain-schemas` | `DONE` | [#3](https://github.com/Bandz0t/soa_labs/pull/3) | TASK-01 |
+| **TASK-04** | Схемы `MusicBand` и `MusicBandInput` с XML-разметкой и валидацией | `openai` | `task/04-musicband-schemas` | `DONE` | [#4](https://github.com/Bandz0t/soa_labs/pull/4) | TASK-03 |
+| **TASK-05** | Эндпоинты CRUD: `POST /bands` и `GET /bands/{id}` | `agy` | `task/05-crud-create-read` | `DONE` | [#6](https://github.com/Bandz0t/soa_labs/pull/6) | TASK-04, TASK-02 |
+| **TASK-06** | Эндпоинты CRUD: `PUT /bands/{id}` и `DELETE /bands/{id}` | `openai` | `task/06-crud-update-delete` | `DONE` | [#5](https://github.com/Bandz0t/soa_labs/pull/5) | TASK-04, TASK-02 |
+| **TASK-07** | Эндпоинт коллекции: `GET /bands` (фильтрация, сортировка, пагинация) | `agy` | `task/07-collection-get-query` | `DONE` | [#7](https://github.com/Bandz0t/soa_labs/pull/7) | TASK-04 |
+| **TASK-08** | Спец. операция: `GET /bands/frontmen/unique` | `openai` | `task/08-unique-frontmen` | `DONE` | [#8](https://github.com/Bandz0t/soa_labs/pull/8) | TASK-04 |
+| **TASK-09** | Спец. операции: `GET /bands/participants/sum` и `GET /bands/search/by-name-prefix` | `agy` | `task/09-participants-sum-and-prefix` | `DONE` | [#10](https://github.com/Bandz0t/soa_labs/pull/10) | TASK-04 |
+| **TASK-10** | Сервис 2: Эндпоинт `POST /grammy/band/{band-id}/participants/remove` | `openai` | `task/10-grammy-remove-participant` | `DONE` | [#9](https://github.com/Bandz0t/soa_labs/pull/9) | TASK-05 |
+| **TASK-11** | Сервис 2: Схема награждения и `POST /grammy/band/{band-id}/reward/{genre}` | `agy` | `task/11-grammy-reward-genre` | `DONE` | [#11](https://github.com/Bandz0t/soa_labs/pull/11) | TASK-10 |
+| **TASK-12** | Примеры XML-пейлоадов и валидация OpenAPI спецификации линтером | `openai` | `task/12-xml-examples-and-validation` | `DONE` | [#12](https://github.com/Bandz0t/soa_labs/pull/12) | TASK-07, TASK-09, TASK-11 |
+| **TASK-13** | Настройка автономного Swagger UI бандла под спецификацию | `agy` | `task/13-swagger-ui-setup` | `DONE` | [#13](https://github.com/Bandz0t/soa_labs/pull/13) | TASK-12 |
+| **TASK-14** | Подробные описания методов, тегов и документация операций в Swagger UI | `openai` | `task/14-swagger-docs-enrichment` | `DONE` | [#15](https://github.com/Bandz0t/soa_labs/pull/15) | TASK-13 |
+| **TASK-15** | Скрипт автоматического деплоя на Helios (`scripts/deploy-helios.sh`) | `agy` | `task/15-helios-deploy-script` | `DONE` | [#14](https://github.com/Bandz0t/soa_labs/pull/14) | TASK-13 |
+| **TASK-16** | Сквозное тестирование развертывания на Helios и финальный отчет | `openai` | `task/16-helios-e2e-review` | `DONE` | [#16](https://github.com/Bandz0t/soa_labs/pull/16) | TASK-15, TASK-14 |
 
 ---
 

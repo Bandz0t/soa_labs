@@ -1,0 +1,1405 @@
+openapi: 3.0.3
+info:
+  title: SOA Labs API — MusicBand & Grammy Services
+  description: |
+    ### Лабораторная работа №1 по дисциплине «Сервис-Ориентированная Архитектура» (ИТМО)
+    
+    Спецификация комплекса веб-сервисов для управления коллекцией музыкальных групп (`MusicBand`)
+    и выполнения связанных бизнес-операций награждения (`Grammy`).
+    
+    **Ключевые особенности и требования:**
+    - Архитектурный стиль: **RESTful Web Services**.
+    - Формат представления всех данных и сообщений об ошибках: **XML (`application/xml`)**.
+    - Все управляющие параметры (фильтрация, сортировка, пагинация) передаются в URL запроса (Query / Path).
+    - Полная валидация бизнес-ограничений модели предметной области с возвратом соответствующих HTTP-статусов.
+    
+    **Состав сервисов:**
+    1. **MusicBand Service**: Базовые CRUD-операции над коллекцией, развитая фильтрация, сортировка, пагинация и спец. расчеты.
+    2. **Grammy Service** (`/grammy`): Оркестрация бизнес-операций над группами с обращением к API первого сервиса.
+    
+    **Общие правила XML:** кодировка UTF-8, тела запросов имеют Content-Type application/xml,
+    для XML-ответов используется Accept: application/xml. Nullable-поля передаются отсутствием
+    элемента; пустой элемент не обозначает null. Даты используют RFC 3339 (ISO 8601) с часовым поясом.
+    Ошибки обоих сервисов: 400 — формат запроса/параметров, 404 — объект отсутствует,
+    422 — ограничения модели, 500 — внутренняя ошибка; code в `<error>` равен HTTP-статусу.
+    
+    **Объём лабораторной №1:** на Helios публикуется статическая интерактивная документация.
+    Адреса servers описывают будущие серверы API; для Execute нужен отдельно запущенный сервер
+    из последующих лабораторных. Документация: https://se.ifmo.ru/~s409117/soa-lab1/ .
+  version: 1.0.0
+  contact:
+    name: SOA Labs Development Team
+    email: dantumonskiy@gmail.com
+  license:
+    name: MIT
+
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Локальный сервер разработки (Local Development)
+  - url: https://se.ifmo.ru/~s409117/soa-lab1/api/v1
+    description: Планируемый API на Helios; лабораторная №1 публикует только документацию
+
+tags:
+  - name: MusicBand Service
+    description: |
+      CRUD и просмотр коллекции MusicBand. Создание/полная замена используют MusicBandInput; ответы — MusicBand либо MusicBandListResponse. Все тела — XML, успешное удаление — 204 без тела.
+  - name: MusicBand Special Operations
+    description: |
+      Чтение агрегатов и выборок по всей коллекции: сумма участников, поиск по префиксу, уникальные фронтмены. Пагинация GET /bands к этим операциям не применяется; пустые результаты возвращаются с 200.
+  - name: Grammy Service
+    description: |
+      Бизнес-операции второго сервиса. Grammy проверяет группу через MusicBand Service, уменьшает счётчик участников или сохраняет награду в БД. Успех — XML MusicBand/GrammyAward; ошибки — XML ErrorResponse.
+
+paths:
+  /bands:
+    post:
+      tags:
+        - MusicBand Service
+      summary: Добавление новой музыкальной группы
+      description: |
+        ### Создание
+        Создаёт одну музыкальную группу. Передайте обязательное тело `application/xml`
+        с корнем `<musicBand>` по схеме `MusicBandInput`. `id` и `creationDate`
+        назначает сервер; ответ содержит созданную группу и заголовок `Location`.
+        
+        ### Ограничения данных
+        `name` — непустая строка, `coordinates` обязателен: `x` — int64 > -620,
+        `y` — float. Необязательный `numberOfParticipants` — int64 > 0;
+        `genre` — HIP_HOP, SOUL, POST_ROCK или BRIT_POP. У заданного `frontMan`
+        обязательны непустое имя и положительный int64 `weight`. Если задана
+        `location`, обязательны `x` (double), `y` (int64), `name` (строка, может быть пустой).
+        Nullable-поля передаются отсутствием XML-элемента; пустой элемент не заменяет null.
+        
+        ### Результат и ошибки
+        201 — группа создана; `Location` указывает на `/bands/{id}` относительно API.
+        400 — отсутствует тело, повреждён XML или неверен тип поля.
+        422 — корректно разобранное тело нарушает ограничения модели.
+        500 — внутренняя ошибка. Все ошибки — `<error>` с HTTP-кодом, message и timestamp.
+        Повторный успешный POST создаёт ещё одну группу: операция не идемпотентна.
+      operationId: createMusicBand
+      requestBody:
+        description: XML-содержимое создаваемой музыкальной группы (без id и creationDate)
+        required: true
+        content:
+          application/xml:
+            schema:
+              $ref: '#/components/schemas/MusicBandInput'
+            examples:
+              populated:
+                summary: Пример XML
+                value: |
+                  <musicBand>
+                    <name>Northern Lights</name>
+                    <coordinates>
+                      <x>120</x>
+                      <y>45.5</y>
+                    </coordinates>
+                    <numberOfParticipants>5</numberOfParticipants>
+                    <genre>SOUL</genre>
+                    <frontMan>
+                      <name>Alex Rivers</name>
+                      <weight>74</weight>
+                      <location>
+                        <x>59.9342802</x>
+                        <y>30</y>
+                        <name>Санкт-Петербург</name>
+                      </location>
+                    </frontMan>
+                  </musicBand>
+              minimal:
+                summary: Минимальный запрос
+                value: |
+                  <musicBand>
+                    <name>Northern Lights</name>
+                    <coordinates>
+                      <x>120</x>
+                      <y>45.5</y>
+                    </coordinates>
+                  </musicBand>
+      responses:
+        '201':
+          description: Музыкальная группа успешно создана
+          headers:
+            Location:
+              schema:
+                type: string
+              description: Относительный или абсолютный URL созданного объекта
+              example: /api/v1/bands/42
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/MusicBand'
+              examples:
+                populated:
+                  summary: Пример XML
+                  value: |
+                    <musicBand>
+                      <name>Northern Lights</name>
+                      <coordinates>
+                        <x>120</x>
+                        <y>45.5</y>
+                      </coordinates>
+                      <numberOfParticipants>5</numberOfParticipants>
+                      <genre>SOUL</genre>
+                      <frontMan>
+                        <name>Alex Rivers</name>
+                        <weight>74</weight>
+                        <location>
+                          <x>59.9342802</x>
+                          <y>30</y>
+                          <name>Санкт-Петербург</name>
+                        </location>
+                      </frontMan>
+                      <id>42</id>
+                      <creationDate>2026-10-19T11:30:00Z</creationDate>
+                    </musicBand>
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    get:
+      tags:
+        - MusicBand Service
+      summary: Получение массива элементов коллекции (фильтрация, сортировка, пагинация)
+      description: |
+        ### Отбор, сортировка, страницы
+        Возвращает XML `<musicBands>` с полями page, size, totalPages, totalElements
+        и `<items>` со списком `<musicBand>`. Сначала применяются фильтры, затем
+        сортировка и только после этого пагинация; метаданные относятся к отфильтрованной коллекции.
+        
+        Все `filter[field]` объединяются по AND и задают точное совпадение.
+        Строки сравниваются с учётом регистра, дата — по моменту времени RFC 3339.
+        Группа с null в фильтруемом поле или отсутствующим родительским объектом не подходит.
+        `filter[numberOfParticipants][gte]` дополнительно задаёт включительную нижнюю границу;
+        при совместном использовании с точным фильтром должны выполняться оба условия.
+        Пример: `?filter[genre]=SOUL&filter[numberOfParticipants][gte]=5`.
+        
+        `sort` повторяется: `?sort=name,asc&sort=coordinates.x,desc`.
+        Каждое значение имеет формат `field,asc` или `field,desc`, приоритет — слева направо.
+        Допустимы все 12 скалярных полей, включая поля `frontMan.location`.
+        Null располагается после заданных значений при любом направлении.
+        По умолчанию сортировка `id,asc`; если id не указан, он добавляется последним
+        критерием по возрастанию для однозначного порядка равных значений.
+        
+        `page` начинается с 1 (по умолчанию 1), `size` — 1..100 (по умолчанию 10).
+        При пустой коллекции totalElements=0, totalPages=0, items пуст.
+        Страница за пределами результата даёт 200 с пустым items и актуальными метаданными.
+        
+        ### Ошибки
+        400 — неизвестное поле/направление sort, неверный тип параметра,
+        недопустимый жанр, дата или page/size вне диапазона. 500 — внутренняя ошибка.
+        Отсутствие совпадений является успешным пустым результатом, а не ошибкой 404.
+      operationId: getMusicBands
+      parameters:
+        - name: page
+          in: query
+          required: false
+          description: Номер выводимой страницы (начиная с 1)
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          example: 1
+        - name: size
+          in: query
+          required: false
+          description: Размер выводимой страницы (количество элементов)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+          example: 10
+        - name: sort
+          in: query
+          required: false
+          description: |
+            Параметры сортировки в формате `field,direction` (direction: asc или desc).
+            Поддерживаются поля: id, name, creationDate, numberOfParticipants, genre, coordinates.x, coordinates.y, frontMan.name, frontMan.weight, frontMan.location.x, frontMan.location.y, frontMan.location.name.
+            Можно указывать несколько раз: `?sort=name,asc&sort=creationDate,desc`.
+          schema:
+            type: array
+            items:
+              type: string
+          style: form
+          explode: true
+          example:
+            - name,asc
+        - name: filter[id]
+          in: query
+          required: false
+          description: Фильтрация по идентификатору группы
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+        - name: filter[name]
+          in: query
+          required: false
+          description: Фильтрация по точному совпадению названия группы (case-sensitive exact match)
+          schema:
+            type: string
+        - name: filter[coordinates.x]
+          in: query
+          required: false
+          description: Фильтрация по координате X (> -620)
+          schema:
+            type: integer
+            format: int64
+            minimum: -619
+        - name: filter[coordinates.y]
+          in: query
+          required: false
+          description: Фильтрация по координате Y
+          schema:
+            type: number
+            format: float
+        - name: filter[creationDate]
+          in: query
+          required: false
+          description: Фильтрация по дате создания (ISO 8601)
+          schema:
+            type: string
+            format: date-time
+        - name: filter[numberOfParticipants]
+          in: query
+          required: false
+          description: Фильтрация по числу участников (> 0)
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: filter[genre]
+          in: query
+          required: false
+          description: Фильтрация по музыкальному жанру
+          schema:
+            $ref: '#/components/schemas/MusicGenre'
+        - name: filter[frontMan.name]
+          in: query
+          required: false
+          description: Фильтрация по имени фронтмена
+          schema:
+            type: string
+        - name: filter[frontMan.weight]
+          in: query
+          required: false
+          description: Фильтрация по весу фронтмена (> 0)
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: filter[frontMan.location.x]
+          in: query
+          required: false
+          description: Фильтрация по координате X локации фронтмена
+          schema:
+            type: number
+            format: double
+        - name: filter[frontMan.location.y]
+          in: query
+          required: false
+          description: Фильтрация по координате Y локации фронтмена
+          schema:
+            type: integer
+            format: int64
+        - name: filter[frontMan.location.name]
+          in: query
+          required: false
+          description: Фильтрация по названию локации фронтмена (точное совпадение)
+          schema:
+            type: string
+        - name: filter[numberOfParticipants][gte]
+          in: query
+          required: false
+          description: Включительная нижняя граница числа участников; объединяется с остальными фильтрами по AND.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          example: 5
+      responses:
+        '200':
+          description: Массив объектов успешно получен
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/MusicBandListResponse'
+              examples:
+                populated:
+                  summary: Пример XML
+                  value: |
+                    <musicBands>
+                      <page>1</page>
+                      <size>10</size>
+                      <totalPages>1</totalPages>
+                      <totalElements>1</totalElements>
+                      <items>
+                        <musicBand>
+                          <name>Northern Lights</name>
+                          <coordinates>
+                            <x>120</x>
+                            <y>45.5</y>
+                          </coordinates>
+                          <numberOfParticipants>5</numberOfParticipants>
+                          <genre>SOUL</genre>
+                          <frontMan>
+                            <name>Alex Rivers</name>
+                            <weight>74</weight>
+                            <location>
+                              <x>59.9342802</x>
+                              <y>30</y>
+                              <name>Санкт-Петербург</name>
+                            </location>
+                          </frontMan>
+                          <id>42</id>
+                          <creationDate>2026-10-19T11:30:00Z</creationDate>
+                        </musicBand>
+                      </items>
+                    </musicBands>
+                empty:
+                  summary: Пустой результат
+                  value: |
+                    <musicBands>
+                      <page>1</page>
+                      <size>10</size>
+                      <totalPages>0</totalPages>
+                      <totalElements>0</totalElements>
+                      <items />
+                    </musicBands>
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /bands/{id}:
+    get:
+      tags:
+        - MusicBand Service
+      summary: Получение музыкальной группы по ИД
+      description: |
+        ### Чтение группы
+        Возвращает одну группу по обязательному положительному int32 `id`.
+        Успешный ответ 200 — XML `<musicBand>` со всеми обязательными полями,
+        включая серверные id и creationDate. Необязательные null-поля отсутствуют в XML.
+        Тело запроса не требуется; операция не изменяет коллекцию.
+        
+        ### Ошибки
+        400 — id не является целым int32 или не положителен.
+        404 — группа с корректным id отсутствует. 500 — внутренняя ошибка.
+        Ошибки имеют единый XML-корень `<error>`; code совпадает с HTTP-статусом.
+      operationId: getMusicBandById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Уникальный целочисленный идентификатор группы (должен быть > 0)
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+          example: 42
+      responses:
+        '200':
+          description: Музыкальная группа найдена
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/MusicBand'
+              examples:
+                populated:
+                  summary: Пример XML
+                  value: |
+                    <musicBand>
+                      <name>Northern Lights</name>
+                      <coordinates>
+                        <x>120</x>
+                        <y>45.5</y>
+                      </coordinates>
+                      <numberOfParticipants>5</numberOfParticipants>
+                      <genre>SOUL</genre>
+                      <frontMan>
+                        <name>Alex Rivers</name>
+                        <weight>74</weight>
+                        <location>
+                          <x>59.9342802</x>
+                          <y>30</y>
+                          <name>Санкт-Петербург</name>
+                        </location>
+                      </frontMan>
+                      <id>42</id>
+                      <creationDate>2026-10-19T11:30:00Z</creationDate>
+                    </musicBand>
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+        - MusicBand Service
+      summary: Полностью обновить музыкальную группу
+      description: |
+        ### Полная замена редактируемых полей
+        Обновляет существующую группу по положительному int32 `id`.
+        Обязательное тело `application/xml` с корнем `<musicBand>` соответствует `MusicBandInput`.
+        `name` и `coordinates` обязательны; ограничения совпадают с созданием группы.
+        Пропущенные numberOfParticipants, genre и frontMan сбрасываются в null.
+        Это полная замена, поэтому для сохранения необязательных значений передайте их снова.
+        Серверные id и creationDate сохраняются. Группа при отсутствии id не создаётся.
+        
+        ### Результат и ошибки
+        200 — актуальная группа в XML. 400 — неверный id, тип данных или повреждённый XML.
+        404 — группа отсутствует. 422 — нарушены ограничения модели (например, число участников 0).
+        500 — внутренняя ошибка. Ошибки возвращаются в едином XML-формате.
+        Повторное одинаковое обновление задаёт те же редактируемые значения.
+      operationId: updateBand
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Положительный идентификатор существующей музыкальной группы.
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+          example: 42
+      requestBody:
+        required: true
+        description: Полный набор редактируемых полей группы в XML.
+        content:
+          application/xml:
+            schema:
+              $ref: '#/components/schemas/MusicBandInput'
+            examples:
+              populated:
+                summary: Пример XML
+                value: |
+                  <musicBand>
+                    <name>Northern Lights</name>
+                    <coordinates>
+                      <x>120</x>
+                      <y>45.5</y>
+                    </coordinates>
+                    <numberOfParticipants>5</numberOfParticipants>
+                    <genre>SOUL</genre>
+                    <frontMan>
+                      <name>Alex Rivers</name>
+                      <weight>74</weight>
+                      <location>
+                        <x>59.9342802</x>
+                        <y>30</y>
+                        <name>Санкт-Петербург</name>
+                      </location>
+                    </frontMan>
+                  </musicBand>
+              minimal:
+                summary: Минимальный запрос
+                value: |
+                  <musicBand>
+                    <name>Northern Lights</name>
+                    <coordinates>
+                      <x>120</x>
+                      <y>45.5</y>
+                    </coordinates>
+                  </musicBand>
+      responses:
+        '200':
+          description: Группа обновлена; возвращается её актуальное представление.
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/MusicBand'
+              examples:
+                populated:
+                  summary: Пример XML
+                  value: |
+                    <musicBand>
+                      <name>Northern Lights</name>
+                      <coordinates>
+                        <x>120</x>
+                        <y>45.5</y>
+                      </coordinates>
+                      <numberOfParticipants>5</numberOfParticipants>
+                      <genre>SOUL</genre>
+                      <frontMan>
+                        <name>Alex Rivers</name>
+                        <weight>74</weight>
+                        <location>
+                          <x>59.9342802</x>
+                          <y>30</y>
+                          <name>Санкт-Петербург</name>
+                        </location>
+                      </frontMan>
+                      <id>42</id>
+                      <creationDate>2026-10-19T11:30:00Z</creationDate>
+                    </musicBand>
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+        - MusicBand Service
+      summary: Удалить музыкальную группу
+      description: |
+        ### Удаление
+        Удаляет группу по обязательному положительному int32 `id`.
+        Успешный 204 No Content не содержит тела; XML для него отсутствует.
+        Тело запроса не требуется. После удаления группа не входит в коллекцию и агрегаты.
+        
+        ### Ошибки
+        400 — неверный тип или неположительный id. 404 — группа отсутствует,
+        в том числе при повторном удалении того же id. 500 — внутренняя ошибка.
+        Повторный вызов сохраняет состояние «группы нет», хотя код ответа меняется на 404.
+        Тела ошибок сериализуются в XML `<error>`.
+      operationId: deleteBand
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Положительный идентификатор удаляемой музыкальной группы.
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+          example: 42
+      responses:
+        '204':
+          description: Группа удалена. Тело ответа отсутствует.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /bands/participants/sum:
+    get:
+      tags:
+        - MusicBand Special Operations
+      summary: Рассчитать сумму значений поля numberOfParticipants для всех объектов
+      description: |
+        ### Сумма по всей коллекции
+        Складывает numberOfParticipants всех групп без фильтрации и пагинации.
+        Null-счётчик учитывается как 0. Для пустой коллекции или только null-счётчиков сумма равна 0.
+        Ответ 200: `<participantsSum>`<sum>125</sum>`</participantsSum>`;
+        sum — неотрицательный int64. Тело запроса и параметры не требуются.
+        
+        ### Ошибки
+        500 — внутренняя ошибка расчёта, включая невозможность представить результат в int64.
+        Ошибка возвращается как XML `<error>`. Чтение не изменяет коллекцию.
+      operationId: getParticipantsSum
+      responses:
+        '200':
+          description: Сумма участников успешно рассчитана
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/ParticipantsSumResponse'
+              example: |
+                <participantsSum>
+                  <sum>125</sum>
+                </participantsSum>
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /bands/search/by-name-prefix:
+    get:
+      tags:
+        - MusicBand Special Operations
+      summary: Вернуть массив объектов, значение поля name которых начинается с заданной подстроки
+      description: |
+        ### Префиксный поиск
+        Обязательный query-параметр `prefix` — непустая строка. Возвращаются все группы,
+        чьё name начинается с prefix; сравнение регистрозависимое, без обрезки пробелов.
+        Например, `prefix=North` подходит для `Northern Lights`, но не для `northern lights`.
+        Значение передаётся в UTF-8 с обычным URL-кодированием.
+        
+        Ответ 200 — `<musicBands>` с повторяющимися `<musicBand>`, без метаданных страниц.
+        Пагинация не применяется, порядок не гарантирован. Если совпадений нет, возвращается
+        `<musicBands/>` с 200. Поля каждой группы соответствуют MusicBand.
+        
+        ### Ошибки
+        400 — prefix отсутствует или пуст. 500 — внутренняя ошибка.
+        Ошибки — XML `<error>`; пустой результат не приводит к 404.
+      operationId: searchBandsByNamePrefix
+      parameters:
+        - name: prefix
+          in: query
+          required: true
+          description: Непустая строка префикса названия группы
+          schema:
+            type: string
+            minLength: 1
+          example: North
+      responses:
+        '200':
+          description: Массив найденных групп (может быть пустым)
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/MusicBandPrefixSearchResponse'
+              examples:
+                matched:
+                  summary: Найденные группы
+                  value: |
+                    <musicBands>
+                      <musicBand>
+                        <id>42</id>
+                        <name>Northern Lights</name>
+                        <coordinates>
+                          <x>120</x>
+                          <y>45.5</y>
+                        </coordinates>
+                        <creationDate>2026-10-19T11:30:00Z</creationDate>
+                        <numberOfParticipants>5</numberOfParticipants>
+                        <genre>SOUL</genre>
+                        <frontMan>
+                          <name>Alex Rivers</name>
+                          <weight>74</weight>
+                        </frontMan>
+                      </musicBand>
+                    </musicBands>
+                empty:
+                  summary: Совпадений не найдено
+                  value: '<musicBands/>'
+        '400':
+          description: Префикс не указан или является пустой строкой
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example: |
+                <error>
+                  <code>400</code>
+                  <message>Параметр prefix обязателен и не может быть пустым.</message>
+                  <timestamp>2026-10-19T11:30:00Z</timestamp>
+                </error>
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /bands/frontmen/unique:
+    get:
+      tags:
+        - MusicBand Special Operations
+      summary: Получить уникальных фронтменов всех музыкальных групп
+      description: |
+        ### Уникальные значения frontMan
+        Возвращает уникальных фронтменов по всей коллекции без фильтров и пагинации.
+        Группы с frontMan=null исключаются. Два Person считаются равными при совпадении
+        name, weight и location со всеми её полями; отсутствующая location означает null.
+        Наличие одинаковых имён при разных весе или локации не делает Person дубликатами.
+        
+        Ответ 200: `<frontMen>` с повторяющимися `<person>`, порядок не гарантирован.
+        При отсутствии фронтменов — `<frontMen/>` с 200. Null-элементов и дубликатов в списке нет.
+        Тело запроса и параметры не требуются, коллекция не изменяется.
+        
+        ### Ошибки
+        500 — внутренняя ошибка, XML `<error>`. Отсутствие фронтменов не является ошибкой 404.
+      operationId: getUniqueFrontMen
+      responses:
+        '200':
+          description: Полный список уникальных фронтменов; список может быть пустым.
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/UniqueFrontMenResponse'
+              examples:
+                populated:
+                  summary: Два уникальных фронтмена
+                  value: |
+                    <frontMen>
+                      <person>
+                        <name>Alex Rivers</name>
+                        <weight>74</weight>
+                      </person>
+                      <person>
+                        <name>Sam Stone</name>
+                        <weight>68</weight>
+                      </person>
+                    </frontMen>
+                empty:
+                  summary: Нет фронтменов
+                  value: '<frontMen/>'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /grammy/band/{band-id}/participants/remove:
+    post:
+      tags:
+        - Grammy Service
+      summary: Удалить одного участника музыкальной группы
+      description: |
+        ### Оркестрация удаления одного участника
+        Grammy получает группу через GET /bands/{id} первого сервиса, уменьшает
+        numberOfParticipants ровно на 1 и сохраняет данные через PUT /bands/{id}.
+        Остальные редактируемые поля передаются без изменений. Участники не моделируются
+        отдельными объектами: изменяется только счётчик. band-id — обязательный положительный int32.
+        Тело запроса не требуется. 200 содержит обновлённую MusicBand в XML.
+        
+        ### Граничные случаи и ошибки
+        Для успешного удаления исходное число участников должно быть не меньше 2.
+        При null или 1 возвращается 400 без изменения группы, чтобы не нарушить ограничение > 0.
+        400 также возвращается при неверном band-id; 404 — если первый сервис не нашёл группу.
+        500 — внутренняя ошибка или ошибка обращения к первому сервису.
+        Все ошибки сериализуются в XML `<error>`.
+        Операция не идемпотентна: каждый повторный успешный POST удаляет ещё одного участника.
+      operationId: removeBandParticipant
+      parameters:
+        - name: band-id
+          in: path
+          required: true
+          description: Положительный идентификатор музыкальной группы в сервисе MusicBand.
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+          example: 42
+      responses:
+        '200':
+          description: Число участников уменьшено на 1; возвращается обновлённая группа.
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/MusicBand'
+              examples:
+                populated:
+                  summary: Пример XML
+                  value: |
+                    <musicBand>
+                      <name>Northern Lights</name>
+                      <coordinates>
+                        <x>120</x>
+                        <y>45.5</y>
+                      </coordinates>
+                      <numberOfParticipants>5</numberOfParticipants>
+                      <genre>SOUL</genre>
+                      <frontMan>
+                        <name>Alex Rivers</name>
+                        <weight>74</weight>
+                        <location>
+                          <x>59.9342802</x>
+                          <y>30</y>
+                          <name>Санкт-Петербург</name>
+                        </location>
+                      </frontMan>
+                      <id>42</id>
+                      <creationDate>2026-10-19T11:30:00Z</creationDate>
+                    </musicBand>
+        '400':
+          description: |
+            Некорректный band-id либо удалить участника нельзя:
+            numberOfParticipants равен null или 1. Группа не изменяется.
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example: |
+                <error>
+                  <code>400</code>
+                  <message>Нельзя удалить участника: число участников не задано или равно 1.</message>
+                  <timestamp>2026-10-19T11:30:00Z</timestamp>
+                </error>
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /grammy/band/{band-id}/reward/{genre}:
+    post:
+      tags:
+        - Grammy Service
+      summary: Наградить группу с указанным id премией Grammy в указанном жанре
+      description: |
+        ### Присуждение награды
+        Grammy проверяет положительный int32 band-id и жанр награды из перечисления
+        HIP_HOP, SOUL, POST_ROCK, BRIT_POP. Затем вызывает GET /bands/{id}
+        первого сервиса для проверки существования группы и сохраняет запись награды в БД.
+        Жанр награды задаётся параметром genre; дополнительное ограничение равенства жанру группы не установлено.
+        Тело запроса не требуется. 201 возвращает XML `<grammyAward>`:
+        серверный id награды, bandId группы, genre и awardedAt (RFC 3339 с часовым поясом).
+        
+        ### Повторные вызовы и ошибки
+        Каждый успешный POST создаёт новую запись награды; дедупликация по bandId/genre не предусмотрена.
+        400 — неверный band-id или жанр, 404 — группа отсутствует,
+        500 — ошибка связи с первым сервисом, БД либо другая внутренняя ошибка.
+        Ошибки имеют XML-корень `<error>`; code совпадает с HTTP-статусом.
+      operationId: rewardBandWithGrammy
+      parameters:
+        - name: band-id
+          in: path
+          required: true
+          description: Идентификатор награждаемой музыкальной группы (целое число > 0)
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+          example: 42
+        - name: genre
+          in: path
+          required: true
+          description: Музыкальный жанр, в котором присуждается премия Grammy
+          schema:
+            $ref: '#/components/schemas/MusicGenre'
+          example: SOUL
+      responses:
+        '201':
+          description: Премия Grammy успешно присуждена группе, запись сохранена в БД.
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/GrammyAward'
+              example: |
+                <grammyAward>
+                  <id>1</id>
+                  <bandId>42</bandId>
+                  <genre>SOUL</genre>
+                  <awardedAt>2026-10-19T11:45:00Z</awardedAt>
+                </grammyAward>
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  schemas:
+    GrammyAward:
+      type: object
+      description: Запись о награждении музыкальной группы премией Grammy
+      required:
+        - id
+        - bandId
+        - genre
+        - awardedAt
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Уникальный идентификатор награды, генерируемый автоматически
+          example: 1
+        bandId:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Идентификатор награждённой музыкальной группы
+          example: 42
+        genre:
+          $ref: '#/components/schemas/MusicGenre'
+        awardedAt:
+          type: string
+          format: date-time
+          description: Дата и время присуждения награды в формате ISO 8601
+          example: '2026-10-19T11:45:00Z'
+      xml:
+        name: grammyAward
+      example:
+        id: 1
+        bandId: 42
+        genre: SOUL
+        awardedAt: '2026-10-19T11:45:00Z'
+
+      x-xml-example: |
+        <grammyAward>
+          <id>1</id>
+          <bandId>42</bandId>
+          <genre>SOUL</genre>
+          <awardedAt>2026-10-19T11:45:00Z</awardedAt>
+        </grammyAward>
+    ParticipantsSumResponse:
+      type: object
+      description: Суммарное количество участников всех групп коллекции в XML
+      required:
+        - sum
+      xml:
+        name: participantsSum
+      properties:
+        sum:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Суммарное количество участников всех музыкальных групп коллекции
+          example: 125
+
+      x-xml-example: |
+        <participantsSum>
+          <sum>125</sum>
+        </participantsSum>
+    MusicBandPrefixSearchResponse:
+      type: array
+      description: Массив музыкальных групп, имя которых начинается с заданной подстроки
+      xml:
+        name: musicBands
+        wrapped: true
+      items:
+        $ref: '#/components/schemas/MusicBand'
+
+      x-xml-example: |
+        <musicBands>
+          <musicBand>
+            <name>Northern Lights</name>
+            <coordinates>
+              <x>120</x>
+              <y>45.5</y>
+            </coordinates>
+            <numberOfParticipants>5</numberOfParticipants>
+            <genre>SOUL</genre>
+            <frontMan>
+              <name>Alex Rivers</name>
+              <weight>74</weight>
+              <location>
+                <x>59.9342802</x>
+                <y>30</y>
+                <name>Санкт-Петербург</name>
+              </location>
+            </frontMan>
+            <id>42</id>
+            <creationDate>2026-10-19T11:30:00Z</creationDate>
+          </musicBand>
+        </musicBands>
+    UniqueFrontMenResponse:
+      type: array
+      description: Уникальные ненулевые значения Person из всей коллекции музыкальных групп.
+      uniqueItems: true
+      items:
+        $ref: '#/components/schemas/Person'
+      xml:
+        name: frontMen
+        wrapped: true
+
+      x-xml-example: |
+        <frontMen>
+          <person>
+            <name>Alex Rivers</name>
+            <weight>74</weight>
+            <location>
+              <x>59.9342802</x>
+              <y>30</y>
+              <name>Санкт-Петербург</name>
+            </location>
+          </person>
+        </frontMen>
+    MusicBandListResponse:
+      type: object
+      description: |
+        Ответ с массивом музыкальных групп и метаданными пагинации.
+        Корневой элемент XML — `<musicBands>`.
+      required:
+        - page
+        - size
+        - totalPages
+        - totalElements
+        - items
+      xml:
+        name: musicBands
+      properties:
+        page:
+          type: integer
+          description: Текущий номер страницы (начиная с 1)
+          example: 1
+        size:
+          type: integer
+          description: Размер страницы
+          example: 10
+        totalPages:
+          type: integer
+          description: Общее количество страниц
+          example: 1
+        totalElements:
+          type: integer
+          format: int64
+          description: Общее количество элементов, удовлетворяющих фильтрам
+          example: 1
+        items:
+          type: array
+          description: Список объектов MusicBand на текущей странице
+          xml:
+            name: items
+            wrapped: true
+          items:
+            $ref: '#/components/schemas/MusicBand'
+
+      x-xml-example: |
+        <musicBands>
+          <page>1</page>
+          <size>10</size>
+          <totalPages>1</totalPages>
+          <totalElements>1</totalElements>
+          <items>
+            <musicBand>
+              <name>Northern Lights</name>
+              <coordinates>
+                <x>120</x>
+                <y>45.5</y>
+              </coordinates>
+              <numberOfParticipants>5</numberOfParticipants>
+              <genre>SOUL</genre>
+              <frontMan>
+                <name>Alex Rivers</name>
+                <weight>74</weight>
+                <location>
+                  <x>59.9342802</x>
+                  <y>30</y>
+                  <name>Санкт-Петербург</name>
+                </location>
+              </frontMan>
+              <id>42</id>
+              <creationDate>2026-10-19T11:30:00Z</creationDate>
+            </musicBand>
+          </items>
+        </musicBands>
+    MusicBandInput:
+      type: object
+      description: |
+        Данные для создания или полного обновления музыкальной группы.
+        id и creationDate назначаются сервером и не входят в модель запроса.
+        Необязательные numberOfParticipants, genre и frontMan могут быть null;
+        в XML null передаётся отсутствием соответствующего элемента.
+      required:
+        - name
+        - coordinates
+      xml:
+        name: musicBand
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: Название группы; обязательная непустая строка.
+          example: Northern Lights
+        coordinates:
+          $ref: '#/components/schemas/Coordinates'
+        numberOfParticipants:
+          type: integer
+          format: int64
+          minimum: 1
+          nullable: true
+          description: Число участников; если задано, строго больше 0.
+          example: 5
+        genre:
+          description: Музыкальный жанр; может отсутствовать или быть null.
+          anyOf:
+            - $ref: '#/components/schemas/MusicGenre'
+            - type: string
+              nullable: true
+              enum: [null]
+          xml:
+            name: genre
+        frontMan:
+          description: Фронтмен группы; может отсутствовать или быть null.
+          anyOf:
+            - $ref: '#/components/schemas/Person'
+            - type: object
+              nullable: true
+              enum: [null]
+          xml:
+            name: frontMan
+      example:
+        name: Northern Lights
+        coordinates:
+          x: 120
+          y: 45.5
+        numberOfParticipants: 5
+        genre: SOUL
+        frontMan:
+          name: Alex Rivers
+          weight: 74
+          location:
+            x: 59.9342802
+            y: 30
+            name: Санкт-Петербург
+
+      x-xml-example: |
+        <musicBand>
+          <name>Northern Lights</name>
+          <coordinates>
+            <x>120</x>
+            <y>45.5</y>
+          </coordinates>
+          <numberOfParticipants>5</numberOfParticipants>
+          <genre>SOUL</genre>
+          <frontMan>
+            <name>Alex Rivers</name>
+            <weight>74</weight>
+            <location>
+              <x>59.9342802</x>
+              <y>30</y>
+              <name>Санкт-Петербург</name>
+            </location>
+          </frontMan>
+        </musicBand>
+    MusicBand:
+      type: object
+      description: Музыкальная группа с уникальным идентификатором и датой создания, назначенными сервером.
+      xml:
+        name: musicBand
+      allOf:
+        - $ref: '#/components/schemas/MusicBandInput'
+        - type: object
+          required:
+            - id
+            - creationDate
+          properties:
+            id:
+              type: integer
+              format: int32
+              minimum: 1
+              readOnly: true
+              description: Уникальный положительный идентификатор, автоматически назначаемый сервером.
+              example: 42
+            creationDate:
+              type: string
+              format: date-time
+              readOnly: true
+              description: Автоматически установленная дата создания в формате RFC 3339 (ISO 8601) с часовым поясом.
+              example: '2026-10-19T11:30:00Z'
+      example:
+        id: 42
+        name: Northern Lights
+        coordinates:
+          x: 120
+          y: 45.5
+        creationDate: '2026-10-19T11:30:00Z'
+        numberOfParticipants: 5
+        genre: SOUL
+        frontMan:
+          name: Alex Rivers
+          weight: 74
+          location:
+            x: 59.9342802
+            y: 30
+            name: Санкт-Петербург
+
+      x-xml-example: |
+        <musicBand>
+          <name>Northern Lights</name>
+          <coordinates>
+            <x>120</x>
+            <y>45.5</y>
+          </coordinates>
+          <numberOfParticipants>5</numberOfParticipants>
+          <genre>SOUL</genre>
+          <frontMan>
+            <name>Alex Rivers</name>
+            <weight>74</weight>
+            <location>
+              <x>59.9342802</x>
+              <y>30</y>
+              <name>Санкт-Петербург</name>
+            </location>
+          </frontMan>
+          <id>42</id>
+          <creationDate>2026-10-19T11:30:00Z</creationDate>
+        </musicBand>
+    ErrorResponse:
+      type: object
+      description: |
+        Единый формат ошибок обоих сервисов. code совпадает с HTTP-статусом ответа.
+        Все поля обязательны и передаются дочерними XML-элементами корня <error>.
+      required:
+        - code
+        - message
+        - timestamp
+      xml:
+        name: error
+      properties:
+        code:
+          type: integer
+          format: int32
+          description: HTTP-статус ошибки.
+          enum: [400, 404, 422, 500]
+          example: 400
+        message:
+          type: string
+          minLength: 1
+          description: Понятное описание причины ошибки без внутренних деталей реализации.
+          example: Некорректный XML в теле запроса.
+        timestamp:
+          type: string
+          format: date-time
+          description: Время возникновения ошибки в формате RFC 3339 с часовым поясом (UTC обозначается Z).
+          example: '2026-10-19T11:30:00Z'
+
+      x-xml-example: |
+        <error>
+          <code>400</code>
+          <message>Некорректный XML в теле запроса.</message>
+          <timestamp>2026-10-19T11:30:00Z</timestamp>
+        </error>
+    MusicGenre:
+      type: string
+      description: Музыкальный жанр группы
+      enum:
+        - HIP_HOP
+        - SOUL
+        - POST_ROCK
+        - BRIT_POP
+      example: SOUL
+      xml:
+        name: genre
+
+      x-xml-example: |
+        <genre>SOUL</genre>
+    Coordinates:
+      type: object
+      description: Координаты расположения группы
+      required:
+        - x
+        - y
+      properties:
+        x:
+          type: integer
+          format: int64
+          minimum: -619
+          description: Координата X (значение должно быть строго больше -620, не null)
+          example: 120
+        y:
+          type: number
+          format: float
+          description: Координата Y
+          example: 45.5
+      xml:
+        name: coordinates
+
+      x-xml-example: |
+        <coordinates>
+          <x>120</x>
+          <y>45.5</y>
+        </coordinates>
+    Location:
+      type: object
+      description: Географическая локация человека
+      required:
+        - x
+        - y
+        - name
+      properties:
+        x:
+          type: number
+          format: double
+          description: Координата X локации (не null)
+          example: 59.9342802
+        y:
+          type: integer
+          format: int64
+          description: Координата Y локации
+          example: 30
+        name:
+          type: string
+          description: Название локации (не null)
+          example: Санкт-Петербург
+      xml:
+        name: location
+
+      x-xml-example: |
+        <location>
+          <x>59.9342802</x>
+          <y>30</y>
+          <name>Санкт-Петербург</name>
+        </location>
+    Person:
+      type: object
+      description: Человек (фронтмен группы)
+      required:
+        - name
+        - weight
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: Имя человека (не null, строка не может быть пустой)
+          example: Freddie Mercury
+        weight:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Вес человека (не null, значение должно быть строго больше 0)
+          example: 74
+        location:
+          description: Локация человека (может быть null)
+          anyOf:
+            - $ref: '#/components/schemas/Location'
+            - type: object
+              nullable: true
+              enum: [null]
+      xml:
+        name: person
+
+      x-xml-example: |
+        <person>
+          <name>Alex Rivers</name>
+          <weight>74</weight>
+          <location>
+            <x>59.9342802</x>
+            <y>30</y>
+            <name>Санкт-Петербург</name>
+          </location>
+        </person>
+  responses:
+    BadRequest:
+      description: |
+        Bad Request — некорректный запрос.
+        Синтаксическая ошибка XML, неверный тип path/query-параметра или другая ошибка формата запроса.
+      content:
+        application/xml:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example: |
+            <error>
+              <code>400</code>
+              <message>Некорректный XML в теле запроса.</message>
+              <timestamp>2026-10-19T11:30:00Z</timestamp>
+            </error>
+    NotFound:
+      description: |
+        Not Found — объект не найден.
+        Объект с указанным идентификатором отсутствует.
+      content:
+        application/xml:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example: |
+            <error>
+              <code>404</code>
+              <message>Музыкальная группа с id=42 не найдена.</message>
+              <timestamp>2026-10-19T11:30:00Z</timestamp>
+            </error>
+    UnprocessableEntity:
+      description: |
+        Unprocessable Entity — нарушены ограничения модели.
+        Запрос синтаксически корректен, но значения нарушают ограничения предметной области.
+      content:
+        application/xml:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example: |
+            <error>
+              <code>422</code>
+              <message>Поле numberOfParticipants должно быть больше 0.</message>
+              <timestamp>2026-10-19T11:30:00Z</timestamp>
+            </error>
+    InternalServerError:
+      description: |
+        Internal Server Error — внутренняя ошибка сервера.
+        Непредвиденная ошибка при обработке запроса. Ответ не раскрывает стек вызовов и другие внутренние сведения.
+      content:
+        application/xml:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example: |
+            <error>
+              <code>500</code>
+              <message>Внутренняя ошибка сервера.</message>
+              <timestamp>2026-10-19T11:30:00Z</timestamp>
+            </error>
+
+  parameters: {}
