@@ -1,0 +1,95 @@
+{
+  "checkedAtUTC": "2026-10-19T12:32:08.216961+00:00",
+  "url": "https://se.ifmo.ru/~s409117/soa-lab1/",
+  "resources": [
+    {
+      "file": "README.md",
+      "status": 200,
+      "bytes": 1910,
+      "contentType": null,
+      "sha256": "4b2d21ef2a2b41fda5562ffa2724551911545e21b59c7763390c95b6c1ea91b0",
+      "gitBlobSha": "139a4ea8bfcb16f06372deeaa14531c0f05b4fff"
+    },
+    {
+      "file": "favicon-16x16.png",
+      "status": 200,
+      "bytes": 665,
+      "contentType": "image/png",
+      "sha256": "af24ad604dd7b3bcda8f975ab973075f4a2f70a4087944a12f8ef8b63a3e07c2",
+      "gitBlobSha": "8b194e617af1c135e6b37939591d24ac3a5efa18"
+    },
+    {
+      "file": "favicon-32x32.png",
+      "status": 200,
+      "bytes": 628,
+      "contentType": "image/png",
+      "sha256": "3ed612f41e050ca5e7000cad6f1cbe7e7da39f65fca99c02e99e6591056e5837",
+      "gitBlobSha": "249737fe44558e679f0b67134e274461d988fa98"
+    },
+    {
+      "file": "index.css",
+      "status": 200,
+      "bytes": 202,
+      "contentType": "text/css",
+      "sha256": "9324807d424565a1639bb29f3754c8d4d45c1009c67674e996e33355f6929ce7",
+      "gitBlobSha": "f2376fdaa842b12ecf6a191409ff0b0a03c4b0f8"
+    },
+    {
+      "file": "index.html",
+      "status": 200,
+      "bytes": 804,
+      "contentType": "text/html; charset=UTF-8",
+      "sha256": "b9a83443488b01aa094506884d5dd9b1fcb933a0ea71d302c44bf7bc0b06e6f0",
+      "gitBlobSha": "f39b42ee09fafc0b9e76620d9b02671302a129a5"
+    },
+    {
+      "file": "oauth2-redirect.html",
+      "status": 200,
+      "bytes": 2715,
+      "contentType": "text/html; charset=UTF-8",
+      "sha256": "397fd30a2499cd2c5f3411ade0ca7fbd786d5011639ca78a06824d580b83c122",
+      "gitBlobSha": "56409171811d4594c24ef540844741b8d12e9da2"
+    },
+    {
+      "file": "openapi.yaml",
+      "status": 200,
+      "bytes": 62262,
+      "contentType": null,
+      "sha256": "8613c6059d2eaaacdd4e8444e86032a093eb5a202ad29a4464dc5fa1df082943",
+      "gitBlobSha": "a43004d1a8a2328e6f88da82b8abe1592c9c941a"
+    },
+    {
+      "file": "swagger-initializer.js",
+      "status": 200,
+      "bytes": 584,
+      "contentType": "application/javascript",
+      "sha256": "df476cf90679e01d331d34d18f9e1d677f51573efeaef97fb2e565855aa04aaf",
+      "gitBlobSha": "a5d1947ad35ef1840206f3c1e8a564d446d5a999"
+    },
+    {
+      "file": "swagger-ui-bundle.js",
+      "status": 200,
+      "bytes": 1426050,
+      "contentType": "application/javascript",
+      "sha256": "c50b94bbc4f02394326fb7aed1f4fb693b3677f4b3d3344e0d6131808cbf281f",
+      "gitBlobSha": "452621990ece9a9a0047bcd72fafa3999eb382e7"
+    },
+    {
+      "file": "swagger-ui-standalone-preset.js",
+      "status": 200,
+      "bytes": 230007,
+      "contentType": "application/javascript",
+      "sha256": "6c5a3338e69d84e7b05117b9ba7b141d24bd3fc102a9eb02e804d3b04dcec5a1",
+      "gitBlobSha": "6ea56ce9a12e6852bbf7e2941b71ed67a0224f26"
+    },
+    {
+      "file": "swagger-ui.css",
+      "status": 200,
+      "bytes": 152072,
+      "contentType": "text/css",
+      "sha256": "8f33d996025317049d4a9864f421eab2b2a247872f388026fa94c654913259e7",
+      "gitBlobSha": "27ffa5398a9d4c7c64692471b24d2dba31f0ba4f"
+    }
+  ],
+  "allMatchRepository": true
+}
