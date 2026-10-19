@@ -30,7 +30,7 @@
 | **TASK-09** | Спец. операции: `GET /bands/participants/sum` и `GET /bands/search/by-name-prefix` | `agy` | `task/09-participants-sum-and-prefix` | `DONE` | [#10](https://github.com/Bandz0t/soa_labs/pull/10) | TASK-04 |
 | **TASK-10** | Сервис 2: Эндпоинт `POST /grammy/band/{band-id}/participants/remove` | `openai` | `task/10-grammy-remove-participant` | `DONE` | [#9](https://github.com/Bandz0t/soa_labs/pull/9) | TASK-05 |
 | **TASK-11** | Сервис 2: Схема награждения и `POST /grammy/band/{band-id}/reward/{genre}` | `agy` | `task/11-grammy-reward-genre` | `DONE` | [#11](https://github.com/Bandz0t/soa_labs/pull/11) | TASK-10 |
-| **TASK-12** | Примеры XML-пейлоадов и валидация OpenAPI спецификации линтером | `openai` | `task/12-xml-examples-and-validation` | `TODO` | - | TASK-07, TASK-09, TASK-11 |
+| **TASK-12** | Примеры XML-пейлоадов и валидация OpenAPI спецификации линтером | `openai` | `task/12-xml-examples-and-validation` | `IN_PROGRESS` | - | TASK-07, TASK-09, TASK-11 |
 | **TASK-13** | Настройка автономного Swagger UI бандла под спецификацию | `agy` | `task/13-swagger-ui-setup` | `TODO` | - | TASK-12 |
 | **TASK-14** | Подробные описания методов, тегов и документация операций в Swagger UI | `openai` | `task/14-swagger-docs-enrichment` | `TODO` | - | TASK-13 |
 | **TASK-15** | Скрипт автоматического деплоя на Helios (`scripts/deploy-helios.sh`) | `agy` | `task/15-helios-deploy-script` | `TODO` | - | TASK-13 |
