@@ -507,8 +507,96 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
+  /grammy/band/{band-id}/reward/{genre}:
+    post:
+      tags:
+        - Grammy Service
+      summary: Наградить группу с указанным id премией Grammy в указанном жанре
+      description: |
+        Награждает музыкальную группу с указанным ID премией Grammy в указанном жанре.
+        Сервис Grammy валидирует входные параметры, обращается к сервису MusicBand
+        (GET /bands/{id}) для проверки существования группы, сохраняет запись о награде
+        в базе данных и возвращает созданный объект `GrammyAward` в формате XML.
+        Если идентификатор band-id некорректен (<= 0) или передан неподдерживаемый жанр — возвращается 400 Bad Request.
+        Если музыкальная группа с указанным band-id не найдена — возвращается 404 Not Found.
+        При ошибках связи с первым сервисом или базе данных возвращается 500 Internal Server Error.
+      operationId: rewardBandWithGrammy
+      parameters:
+        - name: band-id
+          in: path
+          required: true
+          description: Идентификатор награждаемой музыкальной группы (целое число > 0)
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+          example: 42
+        - name: genre
+          in: path
+          required: true
+          description: Музыкальный жанр, в котором присуждается премия Grammy
+          schema:
+            $ref: '#/components/schemas/MusicGenre'
+          example: SOUL
+      responses:
+        '201':
+          description: Премия Grammy успешно присуждена группе, запись сохранена в БД.
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/GrammyAward'
+              example: |
+                <grammyAward>
+                  <id>1</id>
+                  <bandId>42</bandId>
+                  <genre>SOUL</genre>
+                  <awardedAt>2026-10-19T11:45:00Z</awardedAt>
+                </grammyAward>
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
 components:
   schemas:
+    GrammyAward:
+      type: object
+      description: Запись о награждении музыкальной группы премией Grammy
+      required:
+        - id
+        - bandId
+        - genre
+        - awardedAt
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Уникальный идентификатор награды, генерируемый автоматически
+          example: 1
+        bandId:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Идентификатор награждённой музыкальной группы
+          example: 42
+        genre:
+          $ref: '#/components/schemas/MusicGenre'
+        awardedAt:
+          type: string
+          format: date-time
+          description: Дата и время присуждения награды в формате ISO 8601
+          example: '2026-10-19T11:45:00Z'
+      xml:
+        name: grammyAward
+      example:
+        id: 1
+        bandId: 42
+        genre: SOUL
+        awardedAt: '2026-10-19T11:45:00Z'
+
     ParticipantsSumResponse:
       type: object
       description: Суммарное количество участников всех групп коллекции в XML
