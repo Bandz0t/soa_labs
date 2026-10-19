@@ -1,0 +1,45 @@
+openapi: 3.0.3
+info:
+  title: SOA Labs API — MusicBand & Grammy Services
+  description: |
+    ### Лабораторная работа №1 по дисциплине «Сервис-Ориентированная Архитектура» (ИТМО)
+
+    Спецификация комплекса веб-сервисов для управления коллекцией музыкальных групп (`MusicBand`)
+    и выполнения связанных бизнес-операций награждения (`Grammy`).
+
+    **Ключевые особенности и требования:**
+    - Архитектурный стиль: **RESTful Web Services**.
+    - Формат представления всех данных и сообщений об ошибках: **XML (`application/xml`)**.
+    - Все управляющие параметры (фильтрация, сортировка, пагинация) передаются в URL запроса (Query / Path).
+    - Полная валидация бизнес-ограничений модели предметной области с возвратом соответствующих HTTP-статусов.
+
+    **Состав сервисов:**
+    1. **MusicBand Service**: Базовые CRUD-операции над коллекцией, развитая фильтрация, сортировка, пагинация и спец. расчеты.
+    2. **Grammy Service** (`/grammy`): Оркестрация бизнес-операций над группами с обращением к API первого сервиса.
+  version: 1.0.0
+  contact:
+    name: SOA Labs Development Team
+    email: dantumonskiy@gmail.com
+  license:
+    name: MIT
+
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Локальный сервер разработки (Local Development)
+  - url: https://se.ifmo.ru/~s123456/soa-lab1/api/v1
+    description: Сервер Helios (ITMO University Production)
+
+tags:
+  - name: MusicBand Service
+    description: Базовые CRUD и аналитические операции над коллекцией музыкальных групп
+  - name: MusicBand Special Operations
+    description: Специальные операции над коллекцией (агрегация участников, префиксный поиск, уникальные фронтмены)
+  - name: Grammy Service
+    description: Бизнес-сервис награждения и управления составом групп (/grammy)
+
+paths: {}
+
+components:
+  schemas: {}
+  responses: {}
+  parameters: {}
