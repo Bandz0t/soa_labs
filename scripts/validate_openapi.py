@@ -208,7 +208,13 @@ def main():
     parser.add_argument('--examples', type=Path, default=repo / 'schemas' / 'examples')
     args = parser.parse_args()
     try:
-        spec = yaml.safe_load(args.spec.read_text(encoding='utf-8'))
+        source = args.spec.read_text(encoding='utf-8')
+        canonical = repo / 'openapi' / 'openapi.yaml'
+        ui_root = repo / 'swagger-ui'
+        if args.spec.resolve() == canonical.resolve() and (ui_root / 'index.html').exists():
+            if (ui_root / 'openapi.yaml').read_text(encoding='utf-8') != source:
+                raise ValueError('swagger-ui/openapi.yaml differs from canonical openapi/openapi.yaml')
+        spec = yaml.safe_load(source)
         Contract(spec).run(args.examples)
     except Exception as error:
         print(f'FAIL: {error}', file=sys.stderr)
