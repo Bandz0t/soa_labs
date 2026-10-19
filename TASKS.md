@@ -1,0 +1,121 @@
+# 📋 Бэклог задач: Эпик Лабораторная работа №1 (СОА)
+
+В рамках эпика разработка разделена между двумя AI-агентами:
+- **`agy`** (Google Antigravity Agent)
+- **`openai`** (OpenAI Agent)
+
+---
+
+## 🚦 Статусы задач
+- `TODO` — ожидает взятия в работу
+- `IN_PROGRESS` — агент взял задачу в работу (залочил в файле)
+- `PR_OPEN` — код написан, создан Pull Request
+- `UNDER_REVIEW` — второй агент проводит ревью PR
+- `DONE` — получен аппрув, PR смерджен в `epic`
+
+---
+
+## 📊 Матрица задач
+
+| ID | Название задачи | Исполнитель | Ветка | Статус | PR | Зависимости |
+| :---: | :--- | :---: | :--- | :---: | :---: | :---: |
+| **TASK-01** | Каркас OpenAPI 3.0 и структура каталогов | `agy` | `task/01-openapi-skeleton` | `TODO` | - | - |
+| **TASK-02** | XML-схема ошибок `ErrorResponse` и коды HTTP | `openai` | `task/02-error-response-schema` | `TODO` | - | TASK-01 |
+| **TASK-03** | Схемы базовых моделей (`Coordinates`, `Location`, `Person`, `MusicGenre`) | `agy` | `task/03-base-domain-schemas` | `TODO` | - | TASK-01 |
+| **TASK-04** | Схемы `MusicBand` и `MusicBandInput` с XML-разметкой и валидацией | `openai` | `task/04-musicband-schemas` | `TODO` | - | TASK-03 |
+| **TASK-05** | Эндпоинты CRUD: `POST /bands` и `GET /bands/{id}` | `agy` | `task/05-crud-create-read` | `TODO` | - | TASK-04, TASK-02 |
+| **TASK-06** | Эндпоинты CRUD: `PUT /bands/{id}` и `DELETE /bands/{id}` | `openai` | `task/06-crud-update-delete` | `TODO` | - | TASK-04, TASK-02 |
+| **TASK-07** | Эндпоинт коллекции: `GET /bands` (фильтрация, сортировка, пагинация) | `agy` | `task/07-collection-get-query` | `TODO` | - | TASK-04 |
+| **TASK-08** | Спец. операция: `GET /bands/frontmen/unique` | `openai` | `task/08-unique-frontmen` | `TODO` | - | TASK-04 |
+| **TASK-09** | Спец. операции: `GET /bands/participants/sum` и `GET /bands/search/by-name-prefix` | `agy` | `task/09-participants-sum-and-prefix` | `TODO` | - | TASK-04 |
+| **TASK-10** | Сервис 2: Эндпоинт `POST /grammy/band/{band-id}/participants/remove` | `openai` | `task/10-grammy-remove-participant` | `TODO` | - | TASK-05 |
+| **TASK-11** | Сервис 2: Схема награждения и `POST /grammy/band/{band-id}/reward/{genre}` | `agy` | `task/11-grammy-reward-genre` | `TODO` | - | TASK-10 |
+| **TASK-12** | Примеры XML-пейлоадов и валидация OpenAPI спецификации линтером | `openai` | `task/12-xml-examples-and-validation` | `TODO` | - | TASK-07, TASK-09, TASK-11 |
+| **TASK-13** | Настройка автономного Swagger UI бандла под спецификацию | `agy` | `task/13-swagger-ui-setup` | `TODO` | - | TASK-12 |
+| **TASK-14** | Подробные описания методов, тегов и документация операций в Swagger UI | `openai` | `task/14-swagger-docs-enrichment` | `TODO` | - | TASK-13 |
+| **TASK-15** | Скрипт автоматического деплоя на Helios (`scripts/deploy-helios.sh`) | `agy` | `task/15-helios-deploy-script` | `TODO` | - | TASK-13 |
+| **TASK-16** | Сквозное тестирование развертывания на Helios и финальный отчет | `openai` | `task/16-helios-e2e-review` | `TODO` | - | TASK-15, TASK-14 |
+
+---
+
+## 📝 Детализация задач
+
+### `TASK-01` — Каркас OpenAPI 3.0 и структура каталогов
+- **Исполнитель:** `agy`
+- **Описание:** Создать базовый файл `openapi/openapi.yaml` (версия 3.0.3), метаинформацию (`info`, `servers`, `tags`, общие настройки безопасности). Подготовить структуру каталогов `openapi/`, `schemas/`, `swagger-ui/`, `scripts/`.
+- **Definition of Done (DoD):** Файл `openapi/openapi.yaml` создан, валиден, содержит базовые секции и корневые теги для обоих сервисов.
+
+### `TASK-02` — XML-схема ошибок `ErrorResponse` и коды HTTP
+- **Исполнитель:** `openai`
+- **Описание:** Описать компонент `ErrorResponse` с полями `code`, `message`, `timestamp`. Настроить сериализацию в XML (корневой элемент `<error>`). Описать стандартные ответы для `400`, `404`, `422`, `500`.
+- **DoD:** В секции `components/responses` и `components/schemas` описаны XML-ответы ошибок.
+
+### `TASK-03` — Схемы базовых моделей (`Coordinates`, `Location`, `Person`, `MusicGenre`)
+- **Исполнитель:** `agy`
+- **Описание:** Описать в OpenAPI компоненты: `Coordinates` (`x` > -620 not null, `y` float), `Location` (`x` Double not null, `y` long, `name` String not null), `Person` (`name` String not null not empty, `weight` Long > 0, `location`), `MusicGenre` (enum: `HIP_HOP`, `SOUL`, `POST_ROCK`, `BRIT_POP`). Включить XML-нотацию.
+- **DoD:** Все 4 схемы объявлены в `components/schemas`, содержат все ограничения типов и XML-обертки.
+
+### `TASK-04` — Схемы `MusicBand` и `MusicBandInput` с XML-разметкой и валидацией
+- **Исполнитель:** `openai`
+- **Описание:** Описать `MusicBand` (включая read-only `id` > 0 и `creationDate` ISO-8601, `numberOfParticipants` > 0, ссылки на `Coordinates`, `Genre`, `Person`) и `MusicBandInput` (для создания/обновления без id/creationDate).
+- **DoD:** Схемы `MusicBand` и `MusicBandInput` валидны, корректно оформлены с `<musicBand>` XML-тегом.
+
+### `TASK-05` — Эндпоинты CRUD: `POST /bands` и `GET /bands/{id}`
+- **Исполнитель:** `agy`
+- **Описание:** Описать путь `POST /bands` (создание, тело XML `MusicBandInput`, возврат `201 Created` с XML `MusicBand` и заголовком `Location`, ошибки 400/422) и `GET /bands/{id}` (параметр `id` в path, возврат 200 с XML `MusicBand` или 404/400).
+- **DoD:** Эндпоинты задокументированы, привязаны к тегу `MusicBand Service`, возвращают `application/xml`.
+
+### `TASK-06` — Эндпоинты CRUD: `PUT /bands/{id}` и `DELETE /bands/{id}`
+- **Исполнитель:** `openai`
+- **Описание:** Описать путь `PUT /bands/{id}` (полное обновление объекта, тело XML `MusicBandInput`, возврат 200/400/404/422) и `DELETE /bands/{id}` (удаление, возврат `204 No Content` или 404/400).
+- **DoD:** Эндпоинты описаны с соблюдением RESTful конвенций и XML-сериализации.
+
+### `TASK-07` — Эндпоинт коллекции: `GET /bands` (фильтрация, сортировка, пагинация)
+- **Исполнитель:** `agy`
+- **Описание:** Описать `GET /bands` со всеми query-параметрами: `page`, `size`, `sort` (поддержка мульти-полей), `filter[field]` для всех полей класса `MusicBand` и вложенных объектов. Ответ: обертка `<musicBands>` со списком элементов и метаданными пагинации.
+- **DoD:** Все параметры поиска задокументированы, описана схема ответа `MusicBandListResponse` в XML.
+
+### `TASK-08` — Спец. операция: `GET /bands/frontmen/unique`
+- **Исполнитель:** `openai`
+- **Описание:** Описать эндпоинт `GET /bands/frontmen/unique` для получения уникальных фронтменов со всей коллекции в формате XML `<frontMen><person>...</person></frontMen>`.
+- **DoD:** Эндпоинт задокументирован на отдельном URL, возвращает XML-список уникальных `Person`.
+
+### `TASK-09` — Спец. операции: `GET /bands/participants/sum` и `GET /bands/search/by-name-prefix`
+- **Исполнитель:** `agy`
+- **Описание:** Описать `GET /bands/participants/sum` (возвращает XML с суммой `numberOfParticipants`) и `GET /bands/search/by-name-prefix` с query-параметром `prefix` (возвращает массив `MusicBand`).
+- **DoD:** Оба эндпоинта задокументированы на отдельных URL, с XML-ответами и кодами ошибок.
+
+### `TASK-10` — Сервис 2: Эндпоинт `POST /grammy/band/{band-id}/participants/remove`
+- **Исполнитель:** `openai`
+- **Описание:** Описать эндпоинт второго сервиса `POST /grammy/band/{band-id}/participants/remove`, выполняющий удаление участника через обращение к Сервису 1. Описать ответы: 200 OK (обновленные данные группы), 404 Not Found, 400 Bad Request.
+- **DoD:** Эндпоинт помечен тегом `Grammy Service`, задокументировано взаимодействие с первым сервисом.
+
+### `TASK-11` — Сервис 2: Схема награждения и `POST /grammy/band/{band-id}/reward/{genre}`
+- **Исполнитель:** `agy`
+- **Описание:** Описать схему награды `GrammyAward` (id, bandId, genre, awardedAt). Описать эндпоинт `POST /grammy/band/{band-id}/reward/{genre}` (создание записи о награде в БД через обращение к Сервису 1).
+- **DoD:** Схема и эндпоинт описаны с XML-тегами и кодами 201 Created / 404 / 400.
+
+### `TASK-12` — Примеры XML-пейлоадов и валидация OpenAPI спецификации линтером
+- **Исполнитель:** `openai`
+- **Описание:** Добавить реалистичные XML-примеры (`examples`) для каждого запроса и ответа. Проверить спецификацию утилитой валидации (например, `@stoplight/spectral-cli` или `swagger-cli`) на соответствие стандарту OpenAPI 3.0.
+- **DoD:** Спецификация проходит валидацию без ошибок (0 errors), все схемы имеют XML-примеры.
+
+### `TASK-13` — Настройка автономного Swagger UI бандла под спецификацию
+- **Исполнитель:** `agy`
+- **Описание:** Создать в каталоге `swagger-ui/` статическую сборку Swagger UI (`index.html`, стили, скрипты), настроенную на загрузку локального `openapi.yaml`.
+- **DoD:** Открытие `swagger-ui/index.html` в браузере корректно рендерит интерфейс со всеми эндпоинтами и XML-примерами.
+
+### `TASK-14` — Подробные описания методов, тегов и документация операций в Swagger UI
+- **Исполнитель:** `openai`
+- **Описание:** Дополнить все операции подробными русскоязычными описаниями бизнес-логики, граничных условий, правил валидации и форматов данных, чтобы документация полностью соответствовала требованиям преподавателя.
+- **DoD:** Каждая операция в Swagger UI снабжена развернутым `description` и пояснениями кодов возврата.
+
+### `TASK-15` — Скрипт автоматического деплоя на Helios (`scripts/deploy-helios.sh`)
+- **Исполнитель:** `agy`
+- **Описание:** Создать bash-скрипт `scripts/deploy-helios.sh` для синхронизации содержимого `swagger-ui/` и спецификации на сервер `helios.se.ifmo.ru` в директорию `~/public_html/soa-lab1`. Добавить инструкцию по настройке SSH-ключей и прав доступа.
+- **DoD:** Скрипт создан, содержит проверки аргументов, прав `chmod 755` и готов к запуску.
+
+### `TASK-16` — Сквозное тестирование развертывания на Helios и финальный отчет
+- **Исполнитель:** `openai`
+- **Описание:** Провести проверку деплоя, доступности интерактивной документации по URL `https://se.ifmo.ru/~<login>/soa-lab1/`, составить итоговый чеклист сдачи работы.
+- **DoD:** Ссылка проверена, оформлен отчет о готовности работы к защите.
