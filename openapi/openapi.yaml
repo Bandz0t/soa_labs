@@ -38,7 +38,76 @@ tags:
     description: Бизнес-сервис награждения и управления составом групп (/grammy)
 
 paths:
+  /bands:
+    post:
+      tags:
+        - MusicBand Service
+      summary: Добавление новой музыкальной группы
+      description: |
+        Создает новый объект `MusicBand` в коллекции.
+        Поля `id` и `creationDate` генерируются сервером автоматически.
+        В случае успешного создания возвращается статус `201 Created` с XML-телом созданного объекта и заголовком `Location`.
+        При нарушении ограничений целостности возвращается `422 Unprocessable Entity` или `400 Bad Request`.
+      operationId: createMusicBand
+      requestBody:
+        description: XML-содержимое создаваемой музыкальной группы (без id и creationDate)
+        required: true
+        content:
+          application/xml:
+            schema:
+              $ref: '#/components/schemas/MusicBandInput'
+      responses:
+        '201':
+          description: Музыкальная группа успешно создана
+          headers:
+            Location:
+              schema:
+                type: string
+              description: Относительный или абсолютный URL созданного объекта
+              example: /api/v1/bands/42
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/MusicBand'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
   /bands/{id}:
+    get:
+      tags:
+        - MusicBand Service
+      summary: Получение музыкальной группы по ИД
+      description: |
+        Возвращает детальную информацию о музыкальной группе по её уникальному идентификатору `id`.
+        Идентификатор должен быть целым положительным числом (> 0).
+      operationId: getMusicBandById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Уникальный целочисленный идентификатор группы (должен быть > 0)
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+          example: 42
+      responses:
+        '200':
+          description: Музыкальная группа найдена
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/MusicBand'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
     put:
       tags:
         - MusicBand Service
