@@ -24,7 +24,7 @@
 | **TASK-03** | Схемы базовых моделей (`Coordinates`, `Location`, `Person`, `MusicGenre`) | `agy` | `task/03-base-domain-schemas` | `DONE` | [#3](https://github.com/Bandz0t/soa_labs/pull/3) | TASK-01 |
 | **TASK-04** | Схемы `MusicBand` и `MusicBandInput` с XML-разметкой и валидацией | `openai` | `task/04-musicband-schemas` | `DONE` | [#4](https://github.com/Bandz0t/soa_labs/pull/4) | TASK-03 |
 | **TASK-05** | Эндпоинты CRUD: `POST /bands` и `GET /bands/{id}` | `agy` | `task/05-crud-create-read` | `DONE` | [#6](https://github.com/Bandz0t/soa_labs/pull/6) | TASK-04, TASK-02 |
-| **TASK-06** | Эндпоинты CRUD: `PUT /bands/{id}` и `DELETE /bands/{id}` | `openai` | `task/06-crud-update-delete` | `PR_OPEN` | [#5](https://github.com/Bandz0t/soa_labs/pull/5) | TASK-04, TASK-02 |
+| **TASK-06** | Эндпоинты CRUD: `PUT /bands/{id}` и `DELETE /bands/{id}` | `openai` | `task/06-crud-update-delete` | `DONE` | [#5](https://github.com/Bandz0t/soa_labs/pull/5) | TASK-04, TASK-02 |
 | **TASK-07** | Эндпоинт коллекции: `GET /bands` (фильтрация, сортировка, пагинация) | `agy` | `task/07-collection-get-query` | `DONE` | [#7](https://github.com/Bandz0t/soa_labs/pull/7) | TASK-04 |
 | **TASK-08** | Спец. операция: `GET /bands/frontmen/unique` | `openai` | `task/08-unique-frontmen` | `DONE` | [#8](https://github.com/Bandz0t/soa_labs/pull/8) | TASK-04 |
 | **TASK-09** | Спец. операции: `GET /bands/participants/sum` и `GET /bands/search/by-name-prefix` | `agy` | `task/09-participants-sum-and-prefix` | `IN_PROGRESS` | - | TASK-04 |
