@@ -56,6 +56,38 @@ paths:
           application/xml:
             schema:
               $ref: '#/components/schemas/MusicBandInput'
+            examples:
+              populated:
+                summary: Пример XML
+                value: |
+                  <musicBand>
+                    <name>Northern Lights</name>
+                    <coordinates>
+                      <x>120</x>
+                      <y>45.5</y>
+                    </coordinates>
+                    <numberOfParticipants>5</numberOfParticipants>
+                    <genre>SOUL</genre>
+                    <frontMan>
+                      <name>Alex Rivers</name>
+                      <weight>74</weight>
+                      <location>
+                        <x>59.9342802</x>
+                        <y>30</y>
+                        <name>Санкт-Петербург</name>
+                      </location>
+                    </frontMan>
+                  </musicBand>
+              minimal:
+                summary: Минимальный запрос
+                value: |
+                  <musicBand>
+                    <name>Northern Lights</name>
+                    <coordinates>
+                      <x>120</x>
+                      <y>45.5</y>
+                    </coordinates>
+                  </musicBand>
       responses:
         '201':
           description: Музыкальная группа успешно создана
@@ -69,6 +101,30 @@ paths:
             application/xml:
               schema:
                 $ref: '#/components/schemas/MusicBand'
+              examples:
+                populated:
+                  summary: Пример XML
+                  value: |
+                    <musicBand>
+                      <name>Northern Lights</name>
+                      <coordinates>
+                        <x>120</x>
+                        <y>45.5</y>
+                      </coordinates>
+                      <numberOfParticipants>5</numberOfParticipants>
+                      <genre>SOUL</genre>
+                      <frontMan>
+                        <name>Alex Rivers</name>
+                        <weight>74</weight>
+                        <location>
+                          <x>59.9342802</x>
+                          <y>30</y>
+                          <name>Санкт-Петербург</name>
+                        </location>
+                      </frontMan>
+                      <id>42</id>
+                      <creationDate>2026-10-19T11:30:00Z</creationDate>
+                    </musicBand>
         '400':
           $ref: '#/components/responses/BadRequest'
         '422':
@@ -212,6 +268,48 @@ paths:
             application/xml:
               schema:
                 $ref: '#/components/schemas/MusicBandListResponse'
+              examples:
+                populated:
+                  summary: Пример XML
+                  value: |
+                    <musicBands>
+                      <page>1</page>
+                      <size>10</size>
+                      <totalPages>1</totalPages>
+                      <totalElements>1</totalElements>
+                      <items>
+                        <musicBand>
+                          <name>Northern Lights</name>
+                          <coordinates>
+                            <x>120</x>
+                            <y>45.5</y>
+                          </coordinates>
+                          <numberOfParticipants>5</numberOfParticipants>
+                          <genre>SOUL</genre>
+                          <frontMan>
+                            <name>Alex Rivers</name>
+                            <weight>74</weight>
+                            <location>
+                              <x>59.9342802</x>
+                              <y>30</y>
+                              <name>Санкт-Петербург</name>
+                            </location>
+                          </frontMan>
+                          <id>42</id>
+                          <creationDate>2026-10-19T11:30:00Z</creationDate>
+                        </musicBand>
+                      </items>
+                    </musicBands>
+                empty:
+                  summary: Пустой результат
+                  value: |
+                    <musicBands>
+                      <page>1</page>
+                      <size>10</size>
+                      <totalPages>0</totalPages>
+                      <totalElements>0</totalElements>
+                      <items />
+                    </musicBands>
         '400':
           $ref: '#/components/responses/BadRequest'
         '500':
@@ -243,6 +341,30 @@ paths:
             application/xml:
               schema:
                 $ref: '#/components/schemas/MusicBand'
+              examples:
+                populated:
+                  summary: Пример XML
+                  value: |
+                    <musicBand>
+                      <name>Northern Lights</name>
+                      <coordinates>
+                        <x>120</x>
+                        <y>45.5</y>
+                      </coordinates>
+                      <numberOfParticipants>5</numberOfParticipants>
+                      <genre>SOUL</genre>
+                      <frontMan>
+                        <name>Alex Rivers</name>
+                        <weight>74</weight>
+                        <location>
+                          <x>59.9342802</x>
+                          <y>30</y>
+                          <name>Санкт-Петербург</name>
+                        </location>
+                      </frontMan>
+                      <id>42</id>
+                      <creationDate>2026-10-19T11:30:00Z</creationDate>
+                    </musicBand>
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -278,6 +400,38 @@ paths:
           application/xml:
             schema:
               $ref: '#/components/schemas/MusicBandInput'
+            examples:
+              populated:
+                summary: Пример XML
+                value: |
+                  <musicBand>
+                    <name>Northern Lights</name>
+                    <coordinates>
+                      <x>120</x>
+                      <y>45.5</y>
+                    </coordinates>
+                    <numberOfParticipants>5</numberOfParticipants>
+                    <genre>SOUL</genre>
+                    <frontMan>
+                      <name>Alex Rivers</name>
+                      <weight>74</weight>
+                      <location>
+                        <x>59.9342802</x>
+                        <y>30</y>
+                        <name>Санкт-Петербург</name>
+                      </location>
+                    </frontMan>
+                  </musicBand>
+              minimal:
+                summary: Минимальный запрос
+                value: |
+                  <musicBand>
+                    <name>Northern Lights</name>
+                    <coordinates>
+                      <x>120</x>
+                      <y>45.5</y>
+                    </coordinates>
+                  </musicBand>
       responses:
         '200':
           description: Группа обновлена; возвращается её актуальное представление.
@@ -285,6 +439,30 @@ paths:
             application/xml:
               schema:
                 $ref: '#/components/schemas/MusicBand'
+              examples:
+                populated:
+                  summary: Пример XML
+                  value: |
+                    <musicBand>
+                      <name>Northern Lights</name>
+                      <coordinates>
+                        <x>120</x>
+                        <y>45.5</y>
+                      </coordinates>
+                      <numberOfParticipants>5</numberOfParticipants>
+                      <genre>SOUL</genre>
+                      <frontMan>
+                        <name>Alex Rivers</name>
+                        <weight>74</weight>
+                        <location>
+                          <x>59.9342802</x>
+                          <y>30</y>
+                          <name>Санкт-Петербург</name>
+                        </location>
+                      </frontMan>
+                      <id>42</id>
+                      <creationDate>2026-10-19T11:30:00Z</creationDate>
+                    </musicBand>
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -488,6 +666,30 @@ paths:
             application/xml:
               schema:
                 $ref: '#/components/schemas/MusicBand'
+              examples:
+                populated:
+                  summary: Пример XML
+                  value: |
+                    <musicBand>
+                      <name>Northern Lights</name>
+                      <coordinates>
+                        <x>120</x>
+                        <y>45.5</y>
+                      </coordinates>
+                      <numberOfParticipants>5</numberOfParticipants>
+                      <genre>SOUL</genre>
+                      <frontMan>
+                        <name>Alex Rivers</name>
+                        <weight>74</weight>
+                        <location>
+                          <x>59.9342802</x>
+                          <y>30</y>
+                          <name>Санкт-Петербург</name>
+                        </location>
+                      </frontMan>
+                      <id>42</id>
+                      <creationDate>2026-10-19T11:30:00Z</creationDate>
+                    </musicBand>
         '400':
           description: |
             Некорректный band-id либо удалить участника нельзя:
@@ -597,6 +799,13 @@ components:
         genre: SOUL
         awardedAt: '2026-10-19T11:45:00Z'
 
+      x-xml-example: |
+        <grammyAward>
+          <id>1</id>
+          <bandId>42</bandId>
+          <genre>SOUL</genre>
+          <awardedAt>2026-10-19T11:45:00Z</awardedAt>
+        </grammyAward>
     ParticipantsSumResponse:
       type: object
       description: Суммарное количество участников всех групп коллекции в XML
@@ -612,6 +821,10 @@ components:
           description: Суммарное количество участников всех музыкальных групп коллекции
           example: 125
 
+      x-xml-example: |
+        <participantsSum>
+          <sum>125</sum>
+        </participantsSum>
     MusicBandPrefixSearchResponse:
       type: array
       description: Массив музыкальных групп, имя которых начинается с заданной подстроки
@@ -621,6 +834,29 @@ components:
       items:
         $ref: '#/components/schemas/MusicBand'
 
+      x-xml-example: |
+        <musicBands>
+          <musicBand>
+            <name>Northern Lights</name>
+            <coordinates>
+              <x>120</x>
+              <y>45.5</y>
+            </coordinates>
+            <numberOfParticipants>5</numberOfParticipants>
+            <genre>SOUL</genre>
+            <frontMan>
+              <name>Alex Rivers</name>
+              <weight>74</weight>
+              <location>
+                <x>59.9342802</x>
+                <y>30</y>
+                <name>Санкт-Петербург</name>
+              </location>
+            </frontMan>
+            <id>42</id>
+            <creationDate>2026-10-19T11:30:00Z</creationDate>
+          </musicBand>
+        </musicBands>
     UniqueFrontMenResponse:
       type: array
       description: Уникальные ненулевые значения Person из всей коллекции музыкальных групп.
@@ -631,6 +867,18 @@ components:
         name: frontMen
         wrapped: true
 
+      x-xml-example: |
+        <frontMen>
+          <person>
+            <name>Alex Rivers</name>
+            <weight>74</weight>
+            <location>
+              <x>59.9342802</x>
+              <y>30</y>
+              <name>Санкт-Петербург</name>
+            </location>
+          </person>
+        </frontMen>
     MusicBandListResponse:
       type: object
       description: |
@@ -671,6 +919,35 @@ components:
           items:
             $ref: '#/components/schemas/MusicBand'
 
+      x-xml-example: |
+        <musicBands>
+          <page>1</page>
+          <size>10</size>
+          <totalPages>1</totalPages>
+          <totalElements>1</totalElements>
+          <items>
+            <musicBand>
+              <name>Northern Lights</name>
+              <coordinates>
+                <x>120</x>
+                <y>45.5</y>
+              </coordinates>
+              <numberOfParticipants>5</numberOfParticipants>
+              <genre>SOUL</genre>
+              <frontMan>
+                <name>Alex Rivers</name>
+                <weight>74</weight>
+                <location>
+                  <x>59.9342802</x>
+                  <y>30</y>
+                  <name>Санкт-Петербург</name>
+                </location>
+              </frontMan>
+              <id>42</id>
+              <creationDate>2026-10-19T11:30:00Z</creationDate>
+            </musicBand>
+          </items>
+        </musicBands>
     MusicBandInput:
       type: object
       description: |
@@ -731,6 +1008,25 @@ components:
             y: 30
             name: Санкт-Петербург
 
+      x-xml-example: |
+        <musicBand>
+          <name>Northern Lights</name>
+          <coordinates>
+            <x>120</x>
+            <y>45.5</y>
+          </coordinates>
+          <numberOfParticipants>5</numberOfParticipants>
+          <genre>SOUL</genre>
+          <frontMan>
+            <name>Alex Rivers</name>
+            <weight>74</weight>
+            <location>
+              <x>59.9342802</x>
+              <y>30</y>
+              <name>Санкт-Петербург</name>
+            </location>
+          </frontMan>
+        </musicBand>
     MusicBand:
       type: object
       description: Музыкальная группа с уникальным идентификатором и датой создания, назначенными сервером.
@@ -773,6 +1069,27 @@ components:
             y: 30
             name: Санкт-Петербург
 
+      x-xml-example: |
+        <musicBand>
+          <name>Northern Lights</name>
+          <coordinates>
+            <x>120</x>
+            <y>45.5</y>
+          </coordinates>
+          <numberOfParticipants>5</numberOfParticipants>
+          <genre>SOUL</genre>
+          <frontMan>
+            <name>Alex Rivers</name>
+            <weight>74</weight>
+            <location>
+              <x>59.9342802</x>
+              <y>30</y>
+              <name>Санкт-Петербург</name>
+            </location>
+          </frontMan>
+          <id>42</id>
+          <creationDate>2026-10-19T11:30:00Z</creationDate>
+        </musicBand>
     ErrorResponse:
       type: object
       description: |
@@ -802,6 +1119,12 @@ components:
           description: Время возникновения ошибки в формате RFC 3339 с часовым поясом (UTC обозначается Z).
           example: '2026-10-19T11:30:00Z'
 
+      x-xml-example: |
+        <error>
+          <code>400</code>
+          <message>Некорректный XML в теле запроса.</message>
+          <timestamp>2026-10-19T11:30:00Z</timestamp>
+        </error>
     MusicGenre:
       type: string
       description: Музыкальный жанр группы
@@ -814,6 +1137,8 @@ components:
       xml:
         name: genre
 
+      x-xml-example: |
+        <genre>SOUL</genre>
     Coordinates:
       type: object
       description: Координаты расположения группы
@@ -835,6 +1160,11 @@ components:
       xml:
         name: coordinates
 
+      x-xml-example: |
+        <coordinates>
+          <x>120</x>
+          <y>45.5</y>
+        </coordinates>
     Location:
       type: object
       description: Географическая локация человека
@@ -860,6 +1190,12 @@ components:
       xml:
         name: location
 
+      x-xml-example: |
+        <location>
+          <x>59.9342802</x>
+          <y>30</y>
+          <name>Санкт-Петербург</name>
+        </location>
     Person:
       type: object
       description: Человек (фронтмен группы)
@@ -888,6 +1224,16 @@ components:
       xml:
         name: person
 
+      x-xml-example: |
+        <person>
+          <name>Alex Rivers</name>
+          <weight>74</weight>
+          <location>
+            <x>59.9342802</x>
+            <y>30</y>
+            <name>Санкт-Петербург</name>
+          </location>
+        </person>
   responses:
     BadRequest:
       description: |
