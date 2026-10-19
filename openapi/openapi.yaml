@@ -110,6 +110,62 @@ paths:
           $ref: '#/components/responses/InternalServerError'
 
 
+  /grammy/band/{band-id}/participants/remove:
+    post:
+      tags:
+        - Grammy Service
+      summary: Удалить одного участника музыкальной группы
+      description: |
+        Уменьшает numberOfParticipants выбранной группы ровно на 1.
+        Участники не представлены отдельными сущностями: изменяется только счётчик.
+        Сервис Grammy получает группу через GET /bands/{id} сервиса MusicBand,
+        проверяет допустимость операции и сохраняет новое число участников через
+        PUT /bands/{id}, передавая остальные редактируемые поля без изменений.
+        Ответ содержит актуальное представление группы после успешного обновления.
+        Если numberOfParticipants отсутствует (null) или равен 1, возвращается 400
+        без изменения группы: результат не должен нарушать ограничение > 0.
+        Некорректный band-id даёт 400, отсутствующая группа — 404.
+        Внутренняя ошибка или невозможность выполнить обращение к первому сервису
+        даёт 500 с общим XML-контрактом ошибки.
+        Повторный успешный POST удаляет ещё одного участника.
+        Тело запроса не требуется.
+      operationId: removeBandParticipant
+      parameters:
+        - name: band-id
+          in: path
+          required: true
+          description: Положительный идентификатор музыкальной группы в сервисе MusicBand.
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+          example: 42
+      responses:
+        '200':
+          description: Число участников уменьшено на 1; возвращается обновлённая группа.
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/MusicBand'
+        '400':
+          description: |
+            Некорректный band-id либо удалить участника нельзя:
+            numberOfParticipants равен null или 1. Группа не изменяется.
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example: |
+                <error>
+                  <code>400</code>
+                  <message>Нельзя удалить участника: число участников не задано или равно 1.</message>
+                  <timestamp>2026-10-19T11:30:00Z</timestamp>
+                </error>
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
 components:
   schemas:
     MusicBandInput:
