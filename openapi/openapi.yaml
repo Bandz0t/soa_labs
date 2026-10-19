@@ -110,8 +110,58 @@ paths:
           $ref: '#/components/responses/InternalServerError'
 
 
+  /bands/frontmen/unique:
+    get:
+      tags:
+        - MusicBand Special Operations
+      summary: Получить уникальных фронтменов всех музыкальных групп
+      description: |
+        Возвращает уникальные значения frontMan по всей коллекции MusicBand,
+        без пагинации. Группы без фронтмена (frontMan = null) не включаются.
+        Фронтмены считаются одинаковыми при совпадении всех полей Person:
+        name, weight и location (включая её поля). Порядок элементов не гарантирован.
+        XML-корень <frontMen> содержит повторяющиеся элементы <person>.
+        Если фронтменов нет, возвращается 200 с пустым <frontMen/>.
+      operationId: getUniqueFrontMen
+      responses:
+        '200':
+          description: Полный список уникальных фронтменов; список может быть пустым.
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/UniqueFrontMenResponse'
+              examples:
+                populated:
+                  summary: Два уникальных фронтмена
+                  value: |
+                    <frontMen>
+                      <person>
+                        <name>Alex Rivers</name>
+                        <weight>74</weight>
+                      </person>
+                      <person>
+                        <name>Sam Stone</name>
+                        <weight>68</weight>
+                      </person>
+                    </frontMen>
+                empty:
+                  summary: Нет фронтменов
+                  value: '<frontMen/>'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
 components:
   schemas:
+    UniqueFrontMenResponse:
+      type: array
+      description: Уникальные ненулевые значения Person из всей коллекции музыкальных групп.
+      uniqueItems: true
+      items:
+        $ref: '#/components/schemas/Person'
+      xml:
+        name: frontMen
+        wrapped: true
+
     MusicBandInput:
       type: object
       description: |
