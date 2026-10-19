@@ -69,6 +69,93 @@ components:
           format: date-time
           description: Время возникновения ошибки в формате RFC 3339 с часовым поясом (UTC обозначается Z).
           example: '2026-10-19T11:30:00Z'
+
+    MusicGenre:
+      type: string
+      description: Музыкальный жанр группы
+      enum:
+        - HIP_HOP
+        - SOUL
+        - POST_ROCK
+        - BRIT_POP
+      example: SOUL
+      xml:
+        name: genre
+
+    Coordinates:
+      type: object
+      description: Координаты расположения группы
+      required:
+        - x
+        - y
+      properties:
+        x:
+          type: integer
+          format: int64
+          minimum: -619
+          description: Координата X (значение должно быть строго больше -620, не null)
+          example: 120
+        y:
+          type: number
+          format: float
+          description: Координата Y
+          example: 45.5
+      xml:
+        name: coordinates
+
+    Location:
+      type: object
+      description: Географическая локация человека
+      required:
+        - x
+        - y
+        - name
+      properties:
+        x:
+          type: number
+          format: double
+          description: Координата X локации (не null)
+          example: 59.9342802
+        y:
+          type: integer
+          format: int64
+          description: Координата Y локации
+          example: 30
+        name:
+          type: string
+          description: Название локации (не null)
+          example: Санкт-Петербург
+      xml:
+        name: location
+
+    Person:
+      type: object
+      description: Человек (фронтмен группы)
+      required:
+        - name
+        - weight
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: Имя человека (не null, строка не может быть пустой)
+          example: Freddie Mercury
+        weight:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Вес человека (не null, значение должно быть строго больше 0)
+          example: 74
+        location:
+          description: Локация человека (может быть null)
+          anyOf:
+            - $ref: '#/components/schemas/Location'
+            - type: object
+              nullable: true
+              enum: [null]
+      xml:
+        name: person
+
   responses:
     BadRequest:
       description: |
@@ -126,4 +213,5 @@ components:
               <message>Внутренняя ошибка сервера.</message>
               <timestamp>2026-10-19T11:30:00Z</timestamp>
             </error>
+
   parameters: {}
