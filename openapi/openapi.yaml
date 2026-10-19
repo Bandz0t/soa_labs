@@ -37,7 +37,81 @@ tags:
   - name: Grammy Service
     description: Бизнес-сервис награждения и управления составом групп (/grammy)
 
-paths: {}
+paths:
+  /bands/{id}:
+    put:
+      tags:
+        - MusicBand Service
+      summary: Полностью обновить музыкальную группу
+      description: |
+        Заменяет редактируемые поля существующей группы данными MusicBandInput.
+        name и coordinates обязательны. Пропущенные необязательные поля
+        numberOfParticipants, genre и frontMan сбрасываются в null.
+        id и creationDate назначаются сервером и сохраняются при обновлении.
+        Новая группа при отсутствии id не создаётся: возвращается 404.
+        Некорректный XML или id дают 400, нарушение ограничений модели — 422.
+      operationId: updateBand
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Положительный идентификатор существующей музыкальной группы.
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+          example: 42
+      requestBody:
+        required: true
+        description: Полный набор редактируемых полей группы в XML.
+        content:
+          application/xml:
+            schema:
+              $ref: '#/components/schemas/MusicBandInput'
+      responses:
+        '200':
+          description: Группа обновлена; возвращается её актуальное представление.
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/MusicBand'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+        - MusicBand Service
+      summary: Удалить музыкальную группу
+      description: |
+        Удаляет группу с указанным положительным id.
+        Успешный ответ 204 не содержит тела и не имеет XML-представления.
+        Если группы нет (включая повторное удаление), возвращается 404.
+        Некорректный формат или неположительный id дают 400.
+      operationId: deleteBand
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Положительный идентификатор удаляемой музыкальной группы.
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+          example: 42
+      responses:
+        '204':
+          description: Группа удалена. Тело ответа отсутствует.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
 
 components:
   schemas:
