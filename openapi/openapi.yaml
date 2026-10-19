@@ -322,6 +322,94 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
+  /bands/participants/sum:
+    get:
+      tags:
+        - MusicBand Special Operations
+      summary: Рассчитать сумму значений поля numberOfParticipants для всех объектов
+      description: |
+        Вычисляет суммарное количество участников по всей коллекции `MusicBand`.
+        Объекты, у которых `numberOfParticipants` равен `null`, учитываются как 0.
+        Возвращает XML с корневым тегом `<participantsSum>`.
+      operationId: getParticipantsSum
+      responses:
+        '200':
+          description: Сумма участников успешно рассчитана
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/ParticipantsSumResponse'
+              example: |
+                <participantsSum>
+                  <sum>125</sum>
+                </participantsSum>
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /bands/search/by-name-prefix:
+    get:
+      tags:
+        - MusicBand Special Operations
+      summary: Вернуть массив объектов, значение поля name которых начинается с заданной подстроки
+      description: |
+        Выполняет поиск групп, имя которых начинается с переданного префикса (query-параметр `prefix`).
+        Поиск чувствителен к регистру (case-sensitive prefix match).
+        Возвращает XML-массив объектов `<musicBands><musicBand>...</musicBand></musicBands>`.
+      operationId: searchBandsByNamePrefix
+      parameters:
+        - name: prefix
+          in: query
+          required: true
+          description: Непустая строка префикса названия группы
+          schema:
+            type: string
+            minLength: 1
+          example: North
+      responses:
+        '200':
+          description: Массив найденных групп (может быть пустым)
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/MusicBandPrefixSearchResponse'
+              examples:
+                matched:
+                  summary: Найденные группы
+                  value: |
+                    <musicBands>
+                      <musicBand>
+                        <id>42</id>
+                        <name>Northern Lights</name>
+                        <coordinates>
+                          <x>120</x>
+                          <y>45.5</y>
+                        </coordinates>
+                        <creationDate>2026-10-19T11:30:00Z</creationDate>
+                        <numberOfParticipants>5</numberOfParticipants>
+                        <genre>SOUL</genre>
+                        <frontMan>
+                          <name>Alex Rivers</name>
+                          <weight>74</weight>
+                        </frontMan>
+                      </musicBand>
+                    </musicBands>
+                empty:
+                  summary: Совпадений не найдено
+                  value: '<musicBands/>'
+        '400':
+          description: Префикс не указан или является пустой строкой
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example: |
+                <error>
+                  <code>400</code>
+                  <message>Параметр prefix обязателен и не может быть пустым.</message>
+                  <timestamp>2026-10-19T11:30:00Z</timestamp>
+                </error>
+        '500':
+          $ref: '#/components/responses/InternalServerError'
 
   /bands/frontmen/unique:
     get:
@@ -421,6 +509,30 @@ paths:
 
 components:
   schemas:
+    ParticipantsSumResponse:
+      type: object
+      description: Суммарное количество участников всех групп коллекции в XML
+      required:
+        - sum
+      xml:
+        name: participantsSum
+      properties:
+        sum:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Суммарное количество участников всех музыкальных групп коллекции
+          example: 125
+
+    MusicBandPrefixSearchResponse:
+      type: array
+      description: Массив музыкальных групп, имя которых начинается с заданной подстроки
+      xml:
+        name: musicBands
+        wrapped: true
+      items:
+        $ref: '#/components/schemas/MusicBand'
+
     UniqueFrontMenResponse:
       type: array
       description: Уникальные ненулевые значения Person из всей коллекции музыкальных групп.
