@@ -1,0 +1,28 @@
+<musicBands>
+  <page>1</page>
+  <size>10</size>
+  <totalPages>1</totalPages>
+  <totalElements>1</totalElements>
+  <items>
+    <musicBand>
+      <name>Northern Lights</name>
+      <coordinates>
+        <x>120</x>
+        <y>45.5</y>
+      </coordinates>
+      <numberOfParticipants>5</numberOfParticipants>
+      <genre>SOUL</genre>
+      <frontMan>
+        <name>Alex Rivers</name>
+        <weight>74</weight>
+        <location>
+          <x>59.9342802</x>
+          <y>30</y>
+          <name>Санкт-Петербург</name>
+        </location>
+      </frontMan>
+      <id>42</id>
+      <creationDate>2026-10-19T11:30:00Z</creationDate>
+    </musicBand>
+  </items>
+</musicBands>

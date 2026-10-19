@@ -1,0 +1,5 @@
+<error>
+  <code>400</code>
+  <message>Некорректный XML в теле запроса.</message>
+  <timestamp>2026-10-19T11:30:00Z</timestamp>
+</error>
