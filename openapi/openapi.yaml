@@ -40,6 +40,90 @@ tags:
 paths: {}
 
 components:
-  schemas: {}
-  responses: {}
+  schemas:
+    ErrorResponse:
+      type: object
+      description: |
+        Единый формат ошибок обоих сервисов. code совпадает с HTTP-статусом ответа.
+        Все поля обязательны и передаются дочерними XML-элементами корня <error>.
+      required:
+        - code
+        - message
+        - timestamp
+      xml:
+        name: error
+      properties:
+        code:
+          type: integer
+          format: int32
+          description: HTTP-статус ошибки.
+          enum: [400, 404, 422, 500]
+          example: 400
+        message:
+          type: string
+          minLength: 1
+          description: Понятное описание причины ошибки без внутренних деталей реализации.
+          example: Некорректный XML в теле запроса.
+        timestamp:
+          type: string
+          format: date-time
+          description: Время возникновения ошибки в формате RFC 3339 с часовым поясом (UTC обозначается Z).
+          example: '2026-10-19T11:30:00Z'
+  responses:
+    BadRequest:
+      description: |
+        Bad Request — некорректный запрос.
+        Синтаксическая ошибка XML, неверный тип path/query-параметра или другая ошибка формата запроса.
+      content:
+        application/xml:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example: |
+            <error>
+              <code>400</code>
+              <message>Некорректный XML в теле запроса.</message>
+              <timestamp>2026-10-19T11:30:00Z</timestamp>
+            </error>
+    NotFound:
+      description: |
+        Not Found — объект не найден.
+        Объект с указанным идентификатором отсутствует.
+      content:
+        application/xml:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example: |
+            <error>
+              <code>404</code>
+              <message>Музыкальная группа с id=42 не найдена.</message>
+              <timestamp>2026-10-19T11:30:00Z</timestamp>
+            </error>
+    UnprocessableEntity:
+      description: |
+        Unprocessable Entity — нарушены ограничения модели.
+        Запрос синтаксически корректен, но значения нарушают ограничения предметной области.
+      content:
+        application/xml:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example: |
+            <error>
+              <code>422</code>
+              <message>Поле numberOfParticipants должно быть больше 0.</message>
+              <timestamp>2026-10-19T11:30:00Z</timestamp>
+            </error>
+    InternalServerError:
+      description: |
+        Internal Server Error — внутренняя ошибка сервера.
+        Непредвиденная ошибка при обработке запроса. Ответ не раскрывает стек вызовов и другие внутренние сведения.
+      content:
+        application/xml:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example: |
+            <error>
+              <code>500</code>
+              <message>Внутренняя ошибка сервера.</message>
+              <timestamp>2026-10-19T11:30:00Z</timestamp>
+            </error>
   parameters: {}
