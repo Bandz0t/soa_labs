@@ -28,3 +28,21 @@
 ## 🚀 Текущий эпик
 
 **Лабораторная работа №1: Разработка OpenAPI-спецификации для набора веб-сервисов (MusicBand & Grammy) с развертыванием Swagger UI на Helios.**
+
+## Готовая лабораторная №1
+
+- [Swagger UI на Helios](https://se.ifmo.ru/~s409117/soa-lab1/)
+- [Итоговый отчёт и чеклист защиты](docs/lab1-report.md)
+- [OpenAPI 3.0.3](openapi/openapi.yaml) и [XML-примеры](schemas/examples/)
+- [Инструкция деплоя и SSH](scripts/README.md)
+
+Проверка контракта и опубликованной документации:
+
+```sh
+python -m pip install -r scripts/requirements-validation.txt
+python scripts/validate_openapi.py
+python scripts/check_helios.py
+```
+
+Лабораторная №1 публикует спецификацию и интерактивную документацию.
+Для выполнения запросов через Execute нужен отдельно запущенный сервер API.
