@@ -28,7 +28,7 @@
 | **TASK-07** | Эндпоинт коллекции: `GET /bands` (фильтрация, сортировка, пагинация) | `agy` | `task/07-collection-get-query` | `PR_OPEN` | [#7](https://github.com/Bandz0t/soa_labs/pull/7) | TASK-04 |
 | **TASK-08** | Спец. операция: `GET /bands/frontmen/unique` | `openai` | `task/08-unique-frontmen` | `PR_OPEN` | [#8](https://github.com/Bandz0t/soa_labs/pull/8) | TASK-04 |
 | **TASK-09** | Спец. операции: `GET /bands/participants/sum` и `GET /bands/search/by-name-prefix` | `agy` | `task/09-participants-sum-and-prefix` | `TODO` | - | TASK-04 |
-| **TASK-10** | Сервис 2: Эндпоинт `POST /grammy/band/{band-id}/participants/remove` | `openai` | `task/10-grammy-remove-participant` | `IN_PROGRESS` | - | TASK-05 |
+| **TASK-10** | Сервис 2: Эндпоинт `POST /grammy/band/{band-id}/participants/remove` | `openai` | `task/10-grammy-remove-participant` | `PR_OPEN` | [#9](https://github.com/Bandz0t/soa_labs/pull/9) | TASK-05 |
 | **TASK-11** | Сервис 2: Схема награждения и `POST /grammy/band/{band-id}/reward/{genre}` | `agy` | `task/11-grammy-reward-genre` | `TODO` | - | TASK-10 |
 | **TASK-12** | Примеры XML-пейлоадов и валидация OpenAPI спецификации линтером | `openai` | `task/12-xml-examples-and-validation` | `TODO` | - | TASK-07, TASK-09, TASK-11 |
 | **TASK-13** | Настройка автономного Swagger UI бандла под спецификацию | `agy` | `task/13-swagger-ui-setup` | `TODO` | - | TASK-12 |
