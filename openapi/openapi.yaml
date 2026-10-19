@@ -76,6 +76,127 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
+    get:
+      tags:
+        - MusicBand Service
+      summary: Получение массива элементов коллекции (фильтрация, сортировка, пагинация)
+      description: |
+        Возвращает массив объектов `MusicBand` в формате XML с поддержкой:
+        - **Пагинации:** параметры `page` (порядковый номер страницы, начиная с 1) и `size` (размер страницы > 0).
+        - **Сортировки:** параметр `sort` по любому полю класса (например, `name,asc`, `creationDate,desc`, `coordinates.x,asc`). Может передаваться несколько раз.
+        - **Фильтрации:** параметры `filter[...]` по любой комбинации полей объекта и вложенных структур.
+      operationId: getMusicBands
+      parameters:
+        - name: page
+          in: query
+          required: false
+          description: Номер выводимой страницы (начиная с 1)
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          example: 1
+        - name: size
+          in: query
+          required: false
+          description: Размер выводимой страницы (количество элементов)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+          example: 10
+        - name: sort
+          in: query
+          required: false
+          description: |
+            Параметры сортировки в формате `field,direction` (direction: asc или desc).
+            Поддерживаются поля: id, name, creationDate, numberOfParticipants, genre, coordinates.x, coordinates.y, frontMan.name, frontMan.weight.
+            Можно указывать несколько раз: `?sort=name,asc&sort=creationDate,desc`.
+          schema:
+            type: array
+            items:
+              type: string
+          style: form
+          explode: true
+          example:
+            - name,asc
+        - name: filter[id]
+          in: query
+          required: false
+          description: Фильтрация по идентификатору группы
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+        - name: filter[name]
+          in: query
+          required: false
+          description: Фильтрация по названию группы (подстрока или точное совпадение)
+          schema:
+            type: string
+        - name: filter[coordinates.x]
+          in: query
+          required: false
+          description: Фильтрация по координате X (> -620)
+          schema:
+            type: integer
+            format: int64
+            minimum: -619
+        - name: filter[coordinates.y]
+          in: query
+          required: false
+          description: Фильтрация по координате Y
+          schema:
+            type: number
+            format: float
+        - name: filter[creationDate]
+          in: query
+          required: false
+          description: Фильтрация по дате создания (ISO 8601)
+          schema:
+            type: string
+            format: date-time
+        - name: filter[numberOfParticipants]
+          in: query
+          required: false
+          description: Фильтрация по числу участников (> 0)
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: filter[genre]
+          in: query
+          required: false
+          description: Фильтрация по музыкальному жанру
+          schema:
+            $ref: '#/components/schemas/MusicGenre'
+        - name: filter[frontMan.name]
+          in: query
+          required: false
+          description: Фильтрация по имени фронтмена
+          schema:
+            type: string
+        - name: filter[frontMan.weight]
+          in: query
+          required: false
+          description: Фильтрация по весу фронтмена (> 0)
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Массив объектов успешно получен
+          content:
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/MusicBandListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
   /bands/{id}:
     get:
       tags:
@@ -112,6 +233,46 @@ paths:
 
 components:
   schemas:
+    MusicBandListResponse:
+      type: object
+      description: |
+        Ответ с массивом музыкальных групп и метаданными пагинации.
+        Корневой элемент XML — `<musicBands>`.
+      required:
+        - page
+        - size
+        - totalPages
+        - totalElements
+        - items
+      xml:
+        name: musicBands
+      properties:
+        page:
+          type: integer
+          description: Текущий номер страницы (начиная с 1)
+          example: 1
+        size:
+          type: integer
+          description: Размер страницы
+          example: 10
+        totalPages:
+          type: integer
+          description: Общее количество страниц
+          example: 1
+        totalElements:
+          type: integer
+          format: int64
+          description: Общее количество элементов, удовлетворяющих фильтрам
+          example: 1
+        items:
+          type: array
+          description: Список объектов MusicBand на текущей странице
+          xml:
+            name: items
+            wrapped: true
+          items:
+            $ref: '#/components/schemas/MusicBand'
+
     MusicBandInput:
       type: object
       description: |
