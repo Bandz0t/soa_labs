@@ -19,8 +19,8 @@
 
 | ID | Название задачи | Исполнитель | Ветка | Статус | PR | Зависимости |
 | :---: | :--- | :---: | :--- | :---: | :---: | :---: |
-| **TASK-01** | Каркас OpenAPI 3.0 и структура каталогов | `agy` | `task/01-openapi-skeleton` | `PR_OPEN` | [#1](https://github.com/Bandz0t/soa_labs/pull/1) | - |
-| **TASK-02** | XML-схема ошибок `ErrorResponse` и коды HTTP | `openai` | `task/02-error-response-schema` | `TODO` | - | TASK-01 |
+| **TASK-01** | Каркас OpenAPI 3.0 и структура каталогов | `agy` | `task/01-openapi-skeleton` | `DONE` | [#1](https://github.com/Bandz0t/soa_labs/pull/1) | - |
+| **TASK-02** | XML-схема ошибок `ErrorResponse` и коды HTTP | `openai` | `task/02-error-response-schema` | `IN_PROGRESS` | - | TASK-01 |
 | **TASK-03** | Схемы базовых моделей (`Coordinates`, `Location`, `Person`, `MusicGenre`) | `agy` | `task/03-base-domain-schemas` | `TODO` | - | TASK-01 |
 | **TASK-04** | Схемы `MusicBand` и `MusicBandInput` с XML-разметкой и валидацией | `openai` | `task/04-musicband-schemas` | `TODO` | - | TASK-03 |
 | **TASK-05** | Эндпоинты CRUD: `POST /bands` и `GET /bands/{id}` | `agy` | `task/05-crud-create-read` | `TODO` | - | TASK-04, TASK-02 |
