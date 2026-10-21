@@ -1,5 +1,5 @@
 {
-  "checkedAtUTC": "2026-10-19T12:32:08.216961+00:00",
+  "checkedAtUTC": "2026-10-21T12:13:28.575437+00:00",
   "url": "https://se.ifmo.ru/~s409117/soa-lab1/",
   "resources": [
     {
@@ -53,18 +53,18 @@
     {
       "file": "openapi.yaml",
       "status": 200,
-      "bytes": 62262,
+      "bytes": 65976,
       "contentType": null,
-      "sha256": "8613c6059d2eaaacdd4e8444e86032a093eb5a202ad29a4464dc5fa1df082943",
-      "gitBlobSha": "a43004d1a8a2328e6f88da82b8abe1592c9c941a"
+      "sha256": "5034f0631b5a32f152c96c0e2b4abf217f44f99f298f8ca2f9224fb3f23a7ed9",
+      "gitBlobSha": "732b5cc1056472cc91cbc7be2999948a958dcca9"
     },
     {
       "file": "swagger-initializer.js",
       "status": 200,
-      "bytes": 584,
+      "bytes": 14491,
       "contentType": "application/javascript",
-      "sha256": "df476cf90679e01d331d34d18f9e1d677f51573efeaef97fb2e565855aa04aaf",
-      "gitBlobSha": "a5d1947ad35ef1840206f3c1e8a564d446d5a999"
+      "sha256": "184e1af80a9ba7f4027c0a86381c671d2c4da60a77d8cbc0af1c2731f07bec74",
+      "gitBlobSha": "3df427e62e4df76d98da9a2b8e279680bc0c2d2d"
     },
     {
       "file": "swagger-ui-bundle.js",
@@ -91,5 +91,5 @@
       "gitBlobSha": "27ffa5398a9d4c7c64692471b24d2dba31f0ba4f"
     }
   ],
-  "allMatchRepository": true
+  "allMatchLocalSnapshot": true
 }

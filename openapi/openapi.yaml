@@ -1,54 +1,36 @@
 openapi: 3.0.3
 info:
-  title: SOA Labs API — MusicBand & Grammy Services
+  title: SOA Lab 1
   description: |
-    ### Лабораторная работа №1 по дисциплине «Сервис-Ориентированная Архитектура» (ИТМО)
+    ### Лабораторная работа №1
     
-    Спецификация комплекса веб-сервисов для управления коллекцией музыкальных групп (`MusicBand`)
-    и выполнения связанных бизнес-операций награждения (`Grammy`).
-    
-    **Ключевые особенности и требования:**
-    - Архитектурный стиль: **RESTful Web Services**.
-    - Формат представления всех данных и сообщений об ошибках: **XML (`application/xml`)**.
-    - Все управляющие параметры (фильтрация, сортировка, пагинация) передаются в URL запроса (Query / Path).
-    - Полная валидация бизнес-ограничений модели предметной области с возвратом соответствующих HTTP-статусов.
-    
-    **Состав сервисов:**
-    1. **MusicBand Service**: Базовые CRUD-операции над коллекцией, развитая фильтрация, сортировка, пагинация и спец. расчеты.
-    2. **Grammy Service** (`/grammy`): Оркестрация бизнес-операций над группами с обращением к API первого сервиса.
-    
-    **Общие правила XML:** кодировка UTF-8, тела запросов имеют Content-Type application/xml,
+    Кодировка UTF-8, тела запросов имеют Content-Type application/xml,
     для XML-ответов используется Accept: application/xml. Nullable-поля передаются отсутствием
     элемента; пустой элемент не обозначает null. Даты используют RFC 3339 (ISO 8601) с часовым поясом.
-    Ошибки обоих сервисов: 400 — формат запроса/параметров, 404 — объект отсутствует,
-    422 — ограничения модели, 500 — внутренняя ошибка; code в `<error>` равен HTTP-статусу.
+    Ошибки обоих сервисов: 400 - формат запроса/параметров, 404 - объект отсутствует,
+    422 - ограничения модели; ошибки группы 5xx: 500 - внутренняя ошибка сервера,
+    502 - некорректный ответ вышестоящего сервиса (Bad Gateway), 503 - сервис временно недоступен
+    (Service Unavailable), 504 - таймаут ответа вышестоящего сервиса (Gateway Timeout);
+    code в `<error>` равен HTTP-статусу.
     
-    **Объём лабораторной №1:** на Helios публикуется статическая интерактивная документация.
-    Адреса servers описывают будущие серверы API; для Execute нужен отдельно запущенный сервер
-    из последующих лабораторных. Документация: https://se.ifmo.ru/~s409117/soa-lab1/ .
   version: 1.0.0
-  contact:
-    name: SOA Labs Development Team
-    email: dantumonskiy@gmail.com
-  license:
-    name: MIT
 
 servers:
   - url: http://localhost:8080/api/v1
-    description: Локальный сервер разработки (Local Development)
+    description: Локальный сервер
   - url: https://se.ifmo.ru/~s409117/soa-lab1/api/v1
-    description: Планируемый API на Helios; лабораторная №1 публикует только документацию
+    description: Helios
 
 tags:
   - name: MusicBand Service
     description: |
-      CRUD и просмотр коллекции MusicBand. Создание/полная замена используют MusicBandInput; ответы — MusicBand либо MusicBandListResponse. Все тела — XML, успешное удаление — 204 без тела.
+      CRUD и просмотр коллекции MusicBand. Создание/полная замена используют MusicBandInput; ответы - MusicBand либо MusicBandListResponse. Все тела - XML, успешное удаление - 204 без тела.
   - name: MusicBand Special Operations
     description: |
       Чтение агрегатов и выборок по всей коллекции: сумма участников, поиск по префиксу, уникальные фронтмены. Пагинация GET /bands к этим операциям не применяется; пустые результаты возвращаются с 200.
   - name: Grammy Service
     description: |
-      Бизнес-операции второго сервиса. Grammy проверяет группу через MusicBand Service, уменьшает счётчик участников или сохраняет награду в БД. Успех — XML MusicBand/GrammyAward; ошибки — XML ErrorResponse.
+      Бизнес-операции второго сервиса. Grammy проверяет группу через MusicBand Service, уменьшает счётчик участников или сохраняет награду в БД. Успех - XML MusicBand/GrammyAward; ошибки - XML ErrorResponse.
 
 paths:
   /bands:
@@ -63,18 +45,18 @@ paths:
         назначает сервер; ответ содержит созданную группу и заголовок `Location`.
         
         ### Ограничения данных
-        `name` — непустая строка, `coordinates` обязателен: `x` — int64 > -620,
-        `y` — float. Необязательный `numberOfParticipants` — int64 > 0;
-        `genre` — HIP_HOP, SOUL, POST_ROCK или BRIT_POP. У заданного `frontMan`
+        `name` - непустая строка, `coordinates` обязателен: `x` - int64 > -620,
+        `y` - float. Необязательный `numberOfParticipants` - int64 > 0;
+        `genre` - HIP_HOP, SOUL, POST_ROCK или BRIT_POP. У заданного `frontMan`
         обязательны непустое имя и положительный int64 `weight`. Если задана
         `location`, обязательны `x` (double), `y` (int64), `name` (строка, может быть пустой).
         Nullable-поля передаются отсутствием XML-элемента; пустой элемент не заменяет null.
         
         ### Результат и ошибки
-        201 — группа создана; `Location` указывает на `/bands/{id}` относительно API.
-        400 — отсутствует тело, повреждён XML или неверен тип поля.
-        422 — корректно разобранное тело нарушает ограничения модели.
-        500 — внутренняя ошибка. Все ошибки — `<error>` с HTTP-кодом, message и timestamp.
+        201 - группа создана; `Location` указывает на `/bands/{id}` относительно API.
+        400 - отсутствует тело, повреждён XML или неверен тип поля.
+        422 - корректно разобранное тело нарушает ограничения модели.
+        5xx: 500 (внутренняя ошибка сервера), 502 (ошибочный шлюз), 503 (сервис временно недоступен), 504 (таймаут шлюза). Все ошибки - `<error>` с HTTP-кодом, message и timestamp.
         Повторный успешный POST создаёт ещё одну группу: операция не идемпотентна.
       operationId: createMusicBand
       requestBody:
@@ -159,6 +141,12 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '500':
           $ref: '#/components/responses/InternalServerError'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
 
     get:
       tags:
@@ -171,26 +159,27 @@ paths:
         сортировка и только после этого пагинация; метаданные относятся к отфильтрованной коллекции.
         
         Все `filter[field]` объединяются по AND и задают точное совпадение.
-        Строки сравниваются с учётом регистра, дата — по моменту времени RFC 3339.
+        Строки сравниваются с учётом регистра, дата - по моменту времени RFC 3339.
         Группа с null в фильтруемом поле или отсутствующим родительским объектом не подходит.
         `filter[numberOfParticipants][gte]` дополнительно задаёт включительную нижнюю границу;
         при совместном использовании с точным фильтром должны выполняться оба условия.
         Пример: `?filter[genre]=SOUL&filter[numberOfParticipants][gte]=5`.
         
         `sort` повторяется: `?sort=name,asc&sort=coordinates.x,desc`.
-        Каждое значение имеет формат `field,asc` или `field,desc`, приоритет — слева направо.
+        Каждое значение имеет формат `field,asc` или `field,desc`, приоритет - слева направо.
         Допустимы все 12 скалярных полей, включая поля `frontMan.location`.
         Null располагается после заданных значений при любом направлении.
         По умолчанию сортировка `id,asc`; если id не указан, он добавляется последним
         критерием по возрастанию для однозначного порядка равных значений.
         
-        `page` начинается с 1 (по умолчанию 1), `size` — 1..100 (по умолчанию 10).
+        `page` начинается с 1 (по умолчанию 1), `size` - 1..100 (по умолчанию 10).
         При пустой коллекции totalElements=0, totalPages=0, items пуст.
         Страница за пределами результата даёт 200 с пустым items и актуальными метаданными.
         
         ### Ошибки
-        400 — неизвестное поле/направление sort, неверный тип параметра,
-        недопустимый жанр, дата или page/size вне диапазона. 500 — внутренняя ошибка.
+        400 - неизвестное поле/направление sort, неверный тип параметра,
+        недопустимый жанр, дата или page/size вне диапазона.
+        500 - внутренняя ошибка (сбой БД, таймаут запроса, сбой сериализации).
         Отсутствие совпадений является успешным пустым результатом, а не ошибкой 404.
       operationId: getMusicBands
       parameters:
@@ -374,6 +363,12 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '500':
           $ref: '#/components/responses/InternalServerError'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
 
   /bands/{id}:
     get:
@@ -383,13 +378,13 @@ paths:
       description: |
         ### Чтение группы
         Возвращает одну группу по обязательному положительному int32 `id`.
-        Успешный ответ 200 — XML `<musicBand>` со всеми обязательными полями,
+        Успешный ответ 200 - XML `<musicBand>` со всеми обязательными полями,
         включая серверные id и creationDate. Необязательные null-поля отсутствуют в XML.
         Тело запроса не требуется; операция не изменяет коллекцию.
         
         ### Ошибки
-        400 — id не является целым int32 или не положителен.
-        404 — группа с корректным id отсутствует. 500 — внутренняя ошибка.
+        400 - id не является целым int32 или не положителен.
+        404 - группа с корректным id отсутствует. 500 - внутренняя ошибка (сбой подключения к БД, сбой сериализации).
         Ошибки имеют единый XML-корень `<error>`; code совпадает с HTTP-статусом.
       operationId: getMusicBandById
       parameters:
@@ -439,6 +434,12 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
     put:
       tags:
         - MusicBand Service
@@ -453,9 +454,9 @@ paths:
         Серверные id и creationDate сохраняются. Группа при отсутствии id не создаётся.
         
         ### Результат и ошибки
-        200 — актуальная группа в XML. 400 — неверный id, тип данных или повреждённый XML.
-        404 — группа отсутствует. 422 — нарушены ограничения модели (например, число участников 0).
-        500 — внутренняя ошибка. Ошибки возвращаются в едином XML-формате.
+        200 - актуальная группа в XML. 400 - неверный id, тип данных или повреждённый XML.
+        404 - группа отсутствует. 422 - нарушены ограничения модели (например, число участников 0).
+        500 - внутренняя ошибка (сбой БД, откат транзакции при обновлении, сбой сериализации). Ошибки возвращаются в едином XML-формате.
         Повторное одинаковое обновление задаёт те же редактируемые значения.
       operationId: updateBand
       parameters:
@@ -546,6 +547,12 @@ paths:
           $ref: '#/components/responses/UnprocessableEntity'
         '500':
           $ref: '#/components/responses/InternalServerError'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
     delete:
       tags:
         - MusicBand Service
@@ -557,8 +564,9 @@ paths:
         Тело запроса не требуется. После удаления группа не входит в коллекцию и агрегаты.
         
         ### Ошибки
-        400 — неверный тип или неположительный id. 404 — группа отсутствует,
-        в том числе при повторном удалении того же id. 500 — внутренняя ошибка.
+        400 - неверный тип или неположительный id. 404 - группа отсутствует,
+        в том числе при повторном удалении того же id.
+        500 - внутренняя ошибка (сбой БД, ошибка транзакции при удалении).
         Повторный вызов сохраняет состояние «группы нет», хотя код ответа меняется на 404.
         Тела ошибок сериализуются в XML `<error>`.
       operationId: deleteBand
@@ -581,6 +589,12 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
   /bands/participants/sum:
     get:
       tags:
@@ -591,10 +605,10 @@ paths:
         Складывает numberOfParticipants всех групп без фильтрации и пагинации.
         Null-счётчик учитывается как 0. Для пустой коллекции или только null-счётчиков сумма равна 0.
         Ответ 200: `<participantsSum>`<sum>125</sum>`</participantsSum>`;
-        sum — неотрицательный int64. Тело запроса и параметры не требуются.
+        sum - неотрицательный int64. Тело запроса и параметры не требуются.
         
         ### Ошибки
-        500 — внутренняя ошибка расчёта, включая невозможность представить результат в int64.
+        500 - внутренняя ошибка (арифметическое переполнение при подсчёте суммы участников в int64, сбой соединения с БД).
         Ошибка возвращается как XML `<error>`. Чтение не изменяет коллекцию.
       operationId: getParticipantsSum
       responses:
@@ -610,6 +624,12 @@ paths:
                 </participantsSum>
         '500':
           $ref: '#/components/responses/InternalServerError'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
 
   /bands/search/by-name-prefix:
     get:
@@ -618,18 +638,19 @@ paths:
       summary: Вернуть массив объектов, значение поля name которых начинается с заданной подстроки
       description: |
         ### Префиксный поиск
-        Обязательный query-параметр `prefix` — непустая строка. Возвращаются все группы,
+        Обязательный query-параметр `prefix` - непустая строка. Возвращаются все группы,
         чьё name начинается с prefix; сравнение регистрозависимое, без обрезки пробелов.
         Например, `prefix=North` подходит для `Northern Lights`, но не для `northern lights`.
         Значение передаётся в UTF-8 с обычным URL-кодированием.
         
-        Ответ 200 — `<musicBands>` с повторяющимися `<musicBand>`, без метаданных страниц.
+        Ответ 200 - `<musicBands>` с повторяющимися `<musicBand>`, без метаданных страниц.
         Пагинация не применяется, порядок не гарантирован. Если совпадений нет, возвращается
         `<musicBands/>` с 200. Поля каждой группы соответствуют MusicBand.
         
         ### Ошибки
-        400 — prefix отсутствует или пуст. 500 — внутренняя ошибка.
-        Ошибки — XML `<error>`; пустой результат не приводит к 404.
+        400 - prefix отсутствует или пуст.
+        500 - внутренняя ошибка (сбой полнотекстового поиска в БД, ошибка сериализации выборки).
+        Ошибки - XML `<error>`; пустой результат не приводит к 404.
       operationId: searchBandsByNamePrefix
       parameters:
         - name: prefix
@@ -685,6 +706,12 @@ paths:
                 </error>
         '500':
           $ref: '#/components/responses/InternalServerError'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
 
   /bands/frontmen/unique:
     get:
@@ -699,11 +726,11 @@ paths:
         Наличие одинаковых имён при разных весе или локации не делает Person дубликатами.
         
         Ответ 200: `<frontMen>` с повторяющимися `<person>`, порядок не гарантирован.
-        При отсутствии фронтменов — `<frontMen/>` с 200. Null-элементов и дубликатов в списке нет.
+        При отсутствии фронтменов - `<frontMen/>` с 200. Null-элементов и дубликатов в списке нет.
         Тело запроса и параметры не требуются, коллекция не изменяется.
         
         ### Ошибки
-        500 — внутренняя ошибка, XML `<error>`. Отсутствие фронтменов не является ошибкой 404.
+        500 - внутренняя ошибка (сбой выборки уникальных фронтменов из БД, ошибка сериализации). Отсутствие фронтменов не является ошибкой 404.
       operationId: getUniqueFrontMen
       responses:
         '200':
@@ -731,6 +758,12 @@ paths:
                   value: '<frontMen/>'
         '500':
           $ref: '#/components/responses/InternalServerError'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
 
   /grammy/band/{band-id}/participants/remove:
     post:
@@ -742,14 +775,14 @@ paths:
         Grammy получает группу через GET /bands/{id} первого сервиса, уменьшает
         numberOfParticipants ровно на 1 и сохраняет данные через PUT /bands/{id}.
         Остальные редактируемые поля передаются без изменений. Участники не моделируются
-        отдельными объектами: изменяется только счётчик. band-id — обязательный положительный int32.
+        отдельными объектами: изменяется только счётчик. band-id - обязательный положительный int32.
         Тело запроса не требуется. 200 содержит обновлённую MusicBand в XML.
         
         ### Граничные случаи и ошибки
         Для успешного удаления исходное число участников должно быть не меньше 2.
         При null или 1 возвращается 400 без изменения группы, чтобы не нарушить ограничение > 0.
-        400 также возвращается при неверном band-id; 404 — если первый сервис не нашёл группу.
-        500 — внутренняя ошибка или ошибка обращения к первому сервису.
+        400 также возвращается при неверном band-id; 404 - если первый сервис не нашёл группу.
+        5xx: 500 (внутренняя ошибка), 502 (сбой ответа от MusicBand Service), 503 (сервис недоступен), 504 (таймаут шлюза при вызове MusicBand Service).
         Все ошибки сериализуются в XML `<error>`.
         Операция не идемпотентна: каждый повторный успешный POST удаляет ещё одного участника.
       operationId: removeBandParticipant
@@ -812,6 +845,12 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
 
   /grammy/band/{band-id}/reward/{genre}:
     post:
@@ -829,8 +868,8 @@ paths:
         
         ### Повторные вызовы и ошибки
         Каждый успешный POST создаёт новую запись награды; дедупликация по bandId/genre не предусмотрена.
-        400 — неверный band-id или жанр, 404 — группа отсутствует,
-        500 — ошибка связи с первым сервисом, БД либо другая внутренняя ошибка.
+        400 - неверный band-id или жанр, 404 - группа отсутствует,
+        5xx: 500 (внутренняя ошибка), 502 (сбой связи с MusicBand Service), 503 (сервис недоступен), 504 (таймаут ответа от MusicBand Service).
         Ошибки имеют XML-корень `<error>`; code совпадает с HTTP-статусом.
       operationId: rewardBandWithGrammy
       parameters:
@@ -870,6 +909,12 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
 
 components:
   schemas:
@@ -993,7 +1038,7 @@ components:
       type: object
       description: |
         Ответ с массивом музыкальных групп и метаданными пагинации.
-        Корневой элемент XML — `<musicBands>`.
+        Корневой элемент XML - `<musicBands>`.
       required:
         - page
         - size
@@ -1216,7 +1261,7 @@ components:
           type: integer
           format: int32
           description: HTTP-статус ошибки.
-          enum: [400, 404, 422, 500]
+          enum: [400, 404, 422, 500, 502, 503, 504]
           example: 400
         message:
           type: string
@@ -1347,7 +1392,7 @@ components:
   responses:
     BadRequest:
       description: |
-        Bad Request — некорректный запрос.
+        Bad Request - некорректный запрос.
         Синтаксическая ошибка XML, неверный тип path/query-параметра или другая ошибка формата запроса.
       content:
         application/xml:
@@ -1361,7 +1406,7 @@ components:
             </error>
     NotFound:
       description: |
-        Not Found — объект не найден.
+        Not Found - объект не найден.
         Объект с указанным идентификатором отсутствует.
       content:
         application/xml:
@@ -1375,7 +1420,7 @@ components:
             </error>
     UnprocessableEntity:
       description: |
-        Unprocessable Entity — нарушены ограничения модели.
+        Unprocessable Entity - нарушены ограничения модели.
         Запрос синтаксически корректен, но значения нарушают ограничения предметной области.
       content:
         application/xml:
@@ -1389,8 +1434,8 @@ components:
             </error>
     InternalServerError:
       description: |
-        Internal Server Error — внутренняя ошибка сервера.
-        Непредвиденная ошибка при обработке запроса. Ответ не раскрывает стек вызовов и другие внутренние сведения.
+        Internal Server Error (HTTP 500) - внутренняя ошибка сервера.
+        Непредвиденный сбой бизнес-логики, арифметическое переполнение при вычислении агрегата или сбой сериализации XML-ответа.
       content:
         application/xml:
           schema:
@@ -1398,7 +1443,52 @@ components:
           example: |
             <error>
               <code>500</code>
-              <message>Внутренняя ошибка сервера.</message>
+              <message>Внутренняя непредвиденная ошибка сервера при обработке запроса.</message>
+              <timestamp>2026-10-19T11:30:00Z</timestamp>
+            </error>
+
+    BadGateway:
+      description: |
+        Bad Gateway (HTTP 502) - некорректный ответ вышестоящего сервера.
+        Сервер (в частности, Grammy Service при обращении к MusicBand Service) или сетевой шлюз получил недопустимый или поврежденный ответ от вышестоящего сервиса.
+      content:
+        application/xml:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example: |
+            <error>
+              <code>502</code>
+              <message>Ошибочный шлюз: получен некорректный ответ от вышестоящего сервиса.</message>
+              <timestamp>2026-10-19T11:30:00Z</timestamp>
+            </error>
+
+    ServiceUnavailable:
+      description: |
+        Service Unavailable (HTTP 503) - сервис временно недоступен.
+        Сервер временно не может обработать запрос по техническим причинам (перегрузка, исчерпание пула соединений с БД, проведение регламентных работ).
+      content:
+        application/xml:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example: |
+            <error>
+              <code>503</code>
+              <message>Сервис временно недоступен: исчерпан пул соединений с базой данных. Повторите запрос позже.</message>
+              <timestamp>2026-10-19T11:30:00Z</timestamp>
+            </error>
+
+    GatewayTimeout:
+      description: |
+        Gateway Timeout (HTTP 504) - таймаут шлюза.
+        Сервер (в частности, Grammy Service при обращении к MusicBand Service) не получил своевременный ответ от вышестоящего сервиса за отведенное время ожидания (Connection/Read Timeout).
+      content:
+        application/xml:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example: |
+            <error>
+              <code>504</code>
+              <message>Таймаут шлюза: превышено время ожидания ответа от вышестоящего сервиса (Gateway Timeout).</message>
               <timestamp>2026-10-19T11:30:00Z</timestamp>
             </error>
 
