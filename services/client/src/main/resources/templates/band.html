@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments :: head('Группа')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('bands')}"></header>
+<main>
+    <div th:replace="~{fragments :: alerts}"></div>
+    <th:block th:if="${band}">
+        <h1 th:text="${band.name}">Группа</h1>
+        <p class="lead" th:text="${@fmt.describe(band)}">Описание</p>
+
+        <table class="kv">
+            <tr><th>Идентификатор</th><td th:text="${band.id}"></td></tr>
+            <tr><th>Название</th><td th:text="${band.name}"></td></tr>
+            <tr><th>Координаты</th><td th:text="'x = ' + ${band.coordinates.x} + ', y = ' + ${band.coordinates.y}"></td></tr>
+            <tr><th>Дата создания</th><td th:text="${@fmt.date(band.creationDate)}"></td></tr>
+            <tr><th>Число участников</th><td th:text="${@fmt.participants(band.numberOfParticipants)}"></td></tr>
+            <tr><th>Жанр</th><td th:text="${band.genre != null} ? ${band.genre.title} : 'не указан'"></td></tr>
+            <tr><th>Фронтмен</th><td th:text="${@fmt.person(band.frontMan)}"></td></tr>
+        </table>
+
+        <div class="buttons">
+            <a th:href="@{/bands/{id}/edit(id=${band.id})}" class="button">Изменить</a>
+            <form th:action="@{/bands/{id}/delete(id=${band.id})}" method="post" class="inline"
+                  onsubmit="return confirm('Удалить группу?')">
+                <button type="submit" class="danger">Удалить</button>
+            </form>
+        </div>
+
+        <section class="panel">
+            <h2>Grammy</h2>
+            <form th:action="@{/grammy/remove}" method="post" class="inline">
+                <input type="hidden" name="bandId" th:value="${band.id}">
+                <button type="submit">Удалить одного участника</button>
+            </form>
+            <form th:action="@{/grammy/reward}" method="post" class="inline">
+                <input type="hidden" name="bandId" th:value="${band.id}">
+                <select name="genre">
+                    <option th:each="g : ${genres}" th:value="${g.name()}" th:text="${g.title}">g</option>
+                </select>
+                <button type="submit">Наградить Grammy</button>
+            </form>
+        </section>
+    </th:block>
+    <p th:unless="${band}"><a th:href="@{/bands}">← к коллекции</a></p>
+</main>
+</body>
+</html>

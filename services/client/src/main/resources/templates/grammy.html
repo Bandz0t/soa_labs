@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments :: head('Grammy')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('grammy')}"></header>
+<main>
+    <h1>Grammy Service</h1>
+    <div th:replace="~{fragments :: alerts}"></div>
+
+    <div class="alert ok" th:if="${updated}">
+        <strong th:text="'Из группы «' + ${updated.name} + '» удалён один участник.'">ok</strong>
+        <p th:text="'Теперь в её составе ' + ${@fmt.participants(updated.numberOfParticipants)} + '.'"></p>
+        <p><a th:href="@{/bands/{id}(id=${updated.id})}">Открыть карточку группы</a></p>
+    </div>
+    <div class="alert ok" th:if="${award}">
+        <strong th:text="'Группа #' + ${award.bandId} + ' награждена премией Grammy в жанре «' + ${award.genre.title} + '».'">ok</strong>
+        <p th:text="'Запись о награде №' + ${award.id} + ' сохранена ' + ${@fmt.date(award.awardedAt)} + '.'"></p>
+        <p><a th:href="@{/bands/{id}(id=${award.bandId})}">Открыть карточку группы</a></p>
+    </div>
+
+    <section class="panel">
+        <h2>Удалить участника группы</h2>
+        <p class="muted">Число участников уменьшается на 1; нельзя, если оно не задано или равно 1.</p>
+        <form th:action="@{/grammy/remove}" method="post" class="inline">
+            <label>ID группы <input type="text" name="bandId" th:value="${bandId}" size="8"></label>
+            <button type="submit">Удалить участника</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>Наградить группу</h2>
+        <form th:action="@{/grammy/reward}" method="post" class="inline">
+            <label>ID группы <input type="text" name="bandId" th:value="${bandId}" size="8"></label>
+            <label>Жанр
+                <input type="text" name="genre" list="genre-list" th:value="${genre}" placeholder="SOUL" size="12">
+                <datalist id="genre-list">
+                    <option th:each="g : ${genres}" th:value="${g.name()}" th:text="${g.title}"></option>
+                </datalist>
+            </label>
+            <button type="submit">Наградить</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

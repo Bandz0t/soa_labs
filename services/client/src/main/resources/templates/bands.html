@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments :: head('Коллекция')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('bands')}"></header>
+<main>
+    <h1>Коллекция музыкальных групп</h1>
+    <div th:replace="~{fragments :: alerts}"></div>
+
+    <form method="get" th:action="@{/bands}" class="panel">
+        <details th:open="${q.hasFilters()}">
+            <summary>Фильтры (точное совпадение, объединяются по «И»)</summary>
+            <div class="filters">
+                <label th:each="f : ${fields}">
+                    <span th:text="${f.value}">Поле</span>
+                    <select th:if="${f.key == 'genre'}" th:name="'f.' + ${f.key}">
+                        <option value="">— любой —</option>
+                        <option th:each="g : ${genres}" th:value="${g.name()}" th:text="${g.title}"
+                                th:selected="${q.filters.get('genre') == g.name()}">g</option>
+                    </select>
+                    <input th:unless="${f.key == 'genre'}" type="text" th:name="'f.' + ${f.key}"
+                           th:value="${q.filters.get(f.key)}"
+                           th:placeholder="${f.key == 'creationDate'} ? '2026-12-02T10:00:00Z' : ''">
+                </label>
+                <label>
+                    <span>Участников не меньше (gte)</span>
+                    <input type="text" name="f.gte" th:value="${q.filters.get('numberOfParticipants][gte')}">
+                </label>
+            </div>
+        </details>
+        <div class="row">
+            <div class="sort">
+                <span class="label">Сортировка (по приоритету):</span>
+                <div th:each="row, st : ${q.sortRowsForForm()}" class="sort-row">
+                    <span th:text="${st.count} + '.'">1.</span>
+                    <select name="sortField">
+                        <option value="">—</option>
+                        <option th:each="f : ${fields}" th:value="${f.key}" th:text="${f.value}"
+                                th:selected="${row.field() == f.key}">f</option>
+                    </select>
+                    <select name="sortDir">
+                        <option value="asc" th:selected="${row.dir() == 'asc'}">по возрастанию</option>
+                        <option value="desc" th:selected="${row.dir() == 'desc'}">по убыванию</option>
+                    </select>
+                </div>
+            </div>
+            <div class="paging">
+                <label><span>Страница</span><input type="text" name="page" th:value="${q.page}" placeholder="1" size="4"></label>
+                <label><span>На странице</span><input type="text" name="size" th:value="${q.size}" placeholder="10" size="4"></label>
+            </div>
+        </div>
+        <div class="buttons">
+            <button type="submit">Показать</button>
+            <a th:href="@{/bands}" class="button secondary">Сбросить</a>
+        </div>
+        <p class="muted small">Запрос к сервису: <code th:text="'GET /bands' + ${serviceQuery}">GET /bands</code></p>
+    </form>
+
+    <div th:if="${result}">
+        <p class="summary" th:if="${result.totalElements > 0}"
+           th:text="'Найдено ' + ${@fmt.plural(result.totalElements, 'группа', 'группы', 'групп')} + ', страница ' + ${result.page} + ' из ' + ${result.totalPages} + ' (по ' + ${result.size} + ' на странице).'">summary</p>
+        <p class="summary" th:if="${result.totalElements == 0}">Групп, удовлетворяющих условиям, нет.</p>
+        <p class="summary" th:if="${result.totalElements > 0 and result.items.isEmpty()}">
+            На этой странице нет элементов — выберите страницу из диапазона ниже.</p>
+
+        <th:block th:unless="${result.items.isEmpty()}">
+            <table th:replace="~{fragments :: bandTable(${result.items})}"></table>
+        </th:block>
+
+        <nav class="pager" th:if="${result.totalPages > 1}">
+            <a th:if="${result.page > 1}" th:href="${q.clientUrlForPage(1)}">« первая</a>
+            <a th:if="${result.page > 1}" th:href="${q.clientUrlForPage(result.page - 1)}">‹ назад</a>
+            <th:block th:each="p : ${pages}">
+                <a th:href="${q.clientUrlForPage(p)}" th:text="${p}" th:classappend="${p == result.page} ? 'on'">1</a>
+            </th:block>
+            <a th:if="${result.page < result.totalPages}" th:href="${q.clientUrlForPage(result.page + 1)}">вперёд ›</a>
+            <a th:if="${result.page < result.totalPages}" th:href="${q.clientUrlForPage(result.totalPages)}">последняя »</a>
+        </nav>
+    </div>
+    <p th:replace="~{fragments :: footer}"></p>
+</main>
+</body>
+</html>
