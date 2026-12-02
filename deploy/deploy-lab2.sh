@@ -24,6 +24,7 @@ trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "$STAGE/dist" "$STAGE/bin" "$STAGE/tomcat"
 cp "$REPO_ROOT/services/musicband-service/target/musicband.war" "$STAGE/dist/"
 cp "$REPO_ROOT/services/grammy-service/target/grammy.war" "$STAGE/dist/"
+cp "$REPO_ROOT/services/root-redirect/target/root.war" "$STAGE/dist/"
 if [[ -f "$REPO_ROOT/services/client/target/client.war" ]]; then
     cp "$REPO_ROOT/services/client/target/client.war" "$STAGE/dist/"
 fi
