@@ -16,10 +16,10 @@ info:
   version: 1.0.0
 
 servers:
-  - url: http://localhost:8080/api/v1
-    description: Локальный сервер
-  - url: https://se.ifmo.ru/~s409117/soa-lab1/api/v1
-    description: Helios
+  - url: https://localhost:40917/api/v1
+    description: MusicBand Service (Tomcat на Helios, доступ через ssh -L 40917:localhost:40917)
+  - url: https://localhost:42081/api/v1
+    description: Grammy Service (Payara на Helios, доступ через ssh -L 42081:localhost:42081)
 
 tags:
   - name: MusicBand Service

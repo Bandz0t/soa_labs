@@ -22,7 +22,10 @@
 ├── openapi/              # Спецификации OpenAPI 3.0 (YAML/JSON)
 ├── schemas/              # XML-примеры и правила сериализации
 ├── swagger-ui/           # Веб-интерфейс интерактивной документации Swagger UI
-└── scripts/              # Скрипты сборки, валидации и деплоя на Helios
+├── scripts/              # Скрипты валидации и деплоя ЛР №1 на Helios
+├── services/             # ЛР №2: Maven-проект (MusicBand, Grammy, клиент)
+├── deploy/               # ЛР №2: сертификаты, конфигурация Tomcat/Payara, деплой на Helios
+└── tests/                # ЛР №2: контрактные тесты сервисов по спецификации
 ```
 
 ## 🚀 Текущий эпик
@@ -46,3 +49,48 @@ python scripts/check_helios.py
 
 Лабораторная №1 публикует спецификацию и интерактивную документацию.
 Для выполнения запросов через Execute нужен отдельно запущенный сервер API.
+
+## Лабораторная №2
+
+Реализация спецификации из ЛР №1: два веб-сервиса и клиент, развёрнутые на Helios.
+
+| Компонент | Технологии | Сервер | Адрес на Helios |
+| :--- | :--- | :--- | :--- |
+| MusicBand Service | Spring MVC 6, JdbcTemplate, PostgreSQL | Tomcat 10.1 | `https://localhost:40917/api/v1/bands` |
+| Grammy Service (вызывает MusicBand по HTTPS) | Spring MVC 6, RestClient, PostgreSQL | Payara 6 | `https://localhost:42081/api/v1/grammy/...` |
+| Клиент | Spring MVC 6 + Thymeleaf | Tomcat 10.1 | `https://localhost:40917/client/` |
+
+- Доступ только по **HTTPS** с самоподписанными сертификатами (`deploy/gen-certs.sh`, ключи генерируются на сервере).
+  HTTP-порты (Tomcat `40918`, Payara `42080`) данных не отдают и **автоматически перенаправляют на HTTPS** (302).
+- Grammy проверяет сертификат MusicBand через собственный truststore; клиент — сертификаты обоих сервисов.
+- Данные хранятся в личной схеме студента в БД `studs` (таблицы `soa_lab2_music_band`, `soa_lab2_grammy_award`);
+  пароль берётся драйвером из `~/.pgpass`.
+
+### Развёртывание
+
+```sh
+./deploy/deploy-lab2.sh          # сборка (mvn), загрузка на Helios, установка/настройка, запуск
+./deploy/deploy-lab2.sh status   # состояние; также start | stop | restart
+```
+
+SSH-хост — `helios.se.ifmo.ru` из `~/.ssh/config` (порт 2222). На Helios стенд лежит в `~/soa-lab2`
+(квота домашнего каталога ~1 ГБ: архивы скачиваются во `/var/tmp`, OSGi-кэш Payara вынесен туда же).
+
+### Открыть клиент
+
+```sh
+ssh -N -L 40917:localhost:40917 -L 40918:localhost:40918 -L 42081:localhost:42081 helios.se.ifmo.ru
+```
+
+Затем открыть `https://localhost:40917/client/` и принять самоподписанный сертификат
+(`http://localhost:40918/client/` перенаправит туда же).
+
+### Проверка
+
+```sh
+python3 tests/contract_test.py --musicband https://localhost:40917/api/v1 --grammy https://localhost:42081/api/v1 \
+    --http-redirect http://localhost:40918/api/v1/bands --http-redirect http://localhost:42080/api/v1/grammy/band/1/reward/SOUL
+```
+
+Тесты (87 проверок) покрывают CRUD, фильтрацию/сортировку/пагинацию, спецоперации, коды 400/404/422 и XML-формат ошибок,
+операции Grammy и перенаправление HTTP → HTTPS. Локально нужен PostgreSQL и `-Dsoa.config=<файл>` с `db.url`/`db.user`/`db.password`.

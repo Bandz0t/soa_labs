@@ -119,3 +119,17 @@
 - **Исполнитель:** `openai`
 - **Описание:** Провести проверку деплоя, доступности интерактивной документации по URL `https://se.ifmo.ru/~<login>/soa-lab1/`, составить итоговый чеклист сдачи работы.
 - **DoD:** Ссылка проверена, оформлен отчет о готовности работы к защите.
+
+---
+
+# 📋 Эпик: Лабораторная работа №2 (СОА)
+
+Ветка эпика: `epic-lab2` (имя `epic/lab2` недоступно: в репозитории есть ветка `epic`).
+
+| ID | Название задачи | Ветка | Статус |
+| :---: | :--- | :--- | :---: |
+| **L2-01** | MusicBand Service (Spring MVC, Tomcat): CRUD, фильтры/сортировка/пагинация, спецоперации, XML-ошибки | `task/lab2-01-musicband-service` | `PR_OPEN` |
+| **L2-02** | Grammy Service (Spring MVC, Payara): вызов MusicBand по HTTPS, награды в БД | `task/lab2-02-grammy-service` | `PR_OPEN` |
+| **L2-03** | Развёртывание на Helios: HTTPS-only, HTTP → HTTPS, сертификаты, скрипты | `task/lab2-03-helios-deploy` | `PR_OPEN` |
+| **L2-04** | Клиент (Spring MVC + Thymeleaf): все операции, человекочитаемый вывод, ошибки сервисов | `task/lab2-04-client` | `PR_OPEN` |
+| **L2-05** | Документация, servers в OpenAPI, контрактные тесты на Helios | `task/lab2-05-docs` | `PR_OPEN` |
