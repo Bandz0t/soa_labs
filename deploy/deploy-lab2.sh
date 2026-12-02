@@ -28,7 +28,7 @@ cp "$REPO_ROOT/services/root-redirect/target/root.war" "$STAGE/dist/"
 if [[ -f "$REPO_ROOT/services/client/target/client.war" ]]; then
     cp "$REPO_ROOT/services/client/target/client.war" "$STAGE/dist/"
 fi
-cp "$REPO_ROOT/deploy/helios/lab2.sh" "$REPO_ROOT/deploy/gen-certs.sh" "$STAGE/bin/"
+cp "$REPO_ROOT/deploy/helios/lab2.sh" "$REPO_ROOT/deploy/helios/https-gate.py" "$REPO_ROOT/deploy/gen-certs.sh" "$STAGE/bin/"
 cp "$REPO_ROOT/deploy/tomcat/server.xml" "$STAGE/tomcat/"
 
 echo "==> Загрузка на $HELIOS:~/$REMOTE_HOME"

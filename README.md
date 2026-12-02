@@ -82,21 +82,23 @@ SSH-хост — `helios.se.ifmo.ru` из `~/.ssh/config` (порт 2222). На 
 
 ### Открыть клиент
 
-```sh
-ssh -N -L 40917:localhost:40917 -L 40918:localhost:40918 -L 42081:localhost:42081 helios.se.ifmo.ru
-```
+`https://helios.cs.ifmo.ru:40917/client/` — напрямую, без туннеля; принять самоподписанный сертификат.
+`http://` на любой из портов (40917, 40918, 42081, 42080) перенаправляется на HTTPS.
 
-Затем открыть `https://localhost:40917/client/` и принять самоподписанный сертификат
-(`http://localhost:40918/client/` перенаправит туда же).
+Публичные порты слушает шлюз `deploy/helios/https-gate.py` (Python, только stdlib): TLS-соединения
+он без расшифровки передаёт Tomcat/Payara на внутренние порты `127.0.0.1` (40919, 42091),
+а на открытый HTTP отвечает `302` на `https://`. Без него `http://host:40917/` давал бы 400 от Tomcat.
 
 ### Проверка
 
 ```sh
-python3 tests/contract_test.py --musicband https://localhost:40917/api/v1 --grammy https://localhost:42081/api/v1 \
-    --http-redirect http://localhost:40918/api/v1/bands --http-redirect http://localhost:40918/client/bands \
-    --http-redirect http://localhost:40918/ --http-redirect http://localhost:42080/api/v1/grammy/band/1/reward/SOUL \
-    --http-redirect http://localhost:42080/nope
+H=helios.cs.ifmo.ru
+python3 tests/contract_test.py --musicband https://$H:40917/api/v1 --grammy https://$H:42081/api/v1 \
+    --http-redirect http://$H:40918/api/v1/bands --http-redirect http://$H:40918/client/bands \
+    --http-redirect http://$H:40918/ --http-redirect http://$H:42080/api/v1/grammy/band/1/reward/SOUL \
+    --http-redirect http://$H:42080/nope --http-redirect http://$H:40917/client/bands \
+    --http-redirect http://$H:40917/api/v1/bands --http-redirect http://$H:42081/api/v1/grammy/band/1/reward/SOUL
 ```
 
-Для этой команды в туннель добавьте `-L 42080:localhost:42080`. Тесты (89 проверок) покрывают CRUD, фильтрацию/сортировку/пагинацию, спецоперации, коды 400/404/422 и XML-формат ошибок,
+Тесты (92 проверки) покрывают CRUD, фильтрацию/сортировку/пагинацию, спецоперации, коды 400/404/422 и XML-формат ошибок,
 операции Grammy и перенаправление HTTP → HTTPS. Локально нужен PostgreSQL и `-Dsoa.config=<файл>` с `db.url`/`db.user`/`db.password`.

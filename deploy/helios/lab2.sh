@@ -15,14 +15,23 @@ export PATH="$JAVA_HOME/bin:$PATH"
 TOMCAT_VERSION="10.1.62"
 PAYARA_VERSION="6.2025.11"
 
-# Порты (см. README): Tomcat - MusicBand + клиент, Payara - Grammy.
+# Публичные порты (см. README): Tomcat - MusicBand + клиент, Payara - Grammy.
+# Их слушает шлюз https-gate.py: TLS передаётся серверу, обычный HTTP получает 302 на https://
+# (в том числе http:// на HTTPS-порт). Сами серверы слушают только 127.0.0.1 на внутренних портах.
 TOMCAT_HTTPS_PORT="${TOMCAT_HTTPS_PORT:-40917}"
 TOMCAT_HTTP_PORT="${TOMCAT_HTTP_PORT:-40918}"
 PAYARA_PORTBASE="${PAYARA_PORTBASE:-42000}"
 PAYARA_ADMIN_PORT=$((PAYARA_PORTBASE + 48))
 PAYARA_HTTP_PORT=$((PAYARA_PORTBASE + 80))
 PAYARA_HTTPS_PORT=$((PAYARA_PORTBASE + 81))
-BIND_ADDRESS="${BIND_ADDRESS:-0.0.0.0}"
+# Внутренние порты серверов приложений.
+TOMCAT_TLS_INTERNAL="${TOMCAT_TLS_INTERNAL:-40919}"
+TOMCAT_HTTP_INTERNAL="${TOMCAT_HTTP_INTERNAL:-40920}"
+PAYARA_TLS_INTERNAL="${PAYARA_TLS_INTERNAL:-42091}"
+PAYARA_HTTP_INTERNAL="${PAYARA_HTTP_INTERNAL:-42092}"
+BIND_ADDRESS=127.0.0.1
+PYTHON="${PYTHON:-$(command -v python3.11 || command -v python3 || true)}"
+GATE_PID="$LAB2_HOME/gate.pid"
 
 DB_URL="${DB_URL:-jdbc:postgresql://pg:5432/studs}"
 DB_USER="${DB_USER:-$(id -un)}"
@@ -93,13 +102,13 @@ CONF_EOF
     cat > "$CONF/grammy.properties" <<CONF_EOF
 db.url=$DB_URL
 db.user=$DB_USER
-musicband.url=https://localhost:$TOMCAT_HTTPS_PORT/api/v1
+musicband.url=https://localhost:$TOMCAT_TLS_INTERNAL/api/v1
 musicband.truststore=$CERTS/grammy-trust.p12
 musicband.truststore.password=$STORE_PASS
 CONF_EOF
     cat > "$CONF/client.properties" <<CONF_EOF
-musicband.url=https://localhost:$TOMCAT_HTTPS_PORT/api/v1
-grammy.url=https://localhost:$PAYARA_HTTPS_PORT/api/v1
+musicband.url=https://localhost:$TOMCAT_TLS_INTERNAL/api/v1
+grammy.url=https://localhost:$PAYARA_TLS_INTERNAL/api/v1
 truststore=$CERTS/client-trust.p12
 truststore.password=$STORE_PASS
 CONF_EOF
@@ -112,7 +121,8 @@ setup_tomcat() {
         fetch_and_extract "https://archive.apache.org/dist/tomcat/tomcat-10/v$TOMCAT_VERSION/bin/apache-tomcat-$TOMCAT_VERSION.tar.gz" "$LAB2_HOME"
         rm -rf "$TOMCAT_DIR/webapps/"* "$TOMCAT_DIR/webapps/".??* 2>/dev/null || true
     fi
-    sed -e "s|@HTTP_PORT@|$TOMCAT_HTTP_PORT|g; s|@HTTPS_PORT@|$TOMCAT_HTTPS_PORT|g; s|@BIND_ADDRESS@|$BIND_ADDRESS|g" \
+    sed -e "s|@HTTP_PORT@|$TOMCAT_HTTP_INTERNAL|g; s|@HTTPS_PORT@|$TOMCAT_TLS_INTERNAL|g; s|@BIND_ADDRESS@|$BIND_ADDRESS|g" \
+        -e "s|@REDIRECT_PORT@|$TOMCAT_HTTPS_PORT|g" \
         -e "s|@KEYSTORE@|$CERTS/musicband.p12|; s|@KEYSTORE_PASSWORD@|$STORE_PASS|" \
         "$LAB2_HOME/tomcat/server.xml" > "$TOMCAT_DIR/conf/server.xml"
     cat > "$TOMCAT_DIR/bin/setenv.sh" <<ENV_EOF
@@ -158,6 +168,8 @@ setup_payara() {
     "${A[@]}" set configs.config.server-config.network-config.network-listeners.network-listener.admin-listener.address=127.0.0.1
     "${A[@]}" set configs.config.server-config.network-config.network-listeners.network-listener.http-listener-1.address="$BIND_ADDRESS"
     "${A[@]}" set configs.config.server-config.network-config.network-listeners.network-listener.http-listener-2.address="$BIND_ADDRESS"
+    "${A[@]}" set configs.config.server-config.network-config.network-listeners.network-listener.http-listener-1.port="$PAYARA_HTTP_INTERNAL"
+    "${A[@]}" set configs.config.server-config.network-config.network-listeners.network-listener.http-listener-2.port="$PAYARA_TLS_INTERNAL"
     "${A[@]}" set-hazelcast-configuration --enabled=false --dynamic=true
     # Память: на Helios JVM без явного -Xmx пытается занять ~30 ГБ и падает.
     local opts
@@ -222,6 +234,28 @@ stop_tomcat() {
     fi
 }
 
+gate_running() {
+    [[ -f "$GATE_PID" ]] && kill -0 "$(cat "$GATE_PID")" 2>/dev/null
+}
+
+start_gate() {
+    gate_running && return
+    [[ -n "$PYTHON" ]] || { echo "Не найден python3 для https-gate.py" >&2; exit 1; }
+    mkdir -p "$LAB2_HOME/logs"
+    nohup "$PYTHON" "$LAB2_HOME/bin/https-gate.py" \
+        "$TOMCAT_HTTPS_PORT:$TOMCAT_HTTPS_PORT:$TOMCAT_TLS_INTERNAL" "$TOMCAT_HTTP_PORT:$TOMCAT_HTTPS_PORT" \
+        "$PAYARA_HTTPS_PORT:$PAYARA_HTTPS_PORT:$PAYARA_TLS_INTERNAL" "$PAYARA_HTTP_PORT:$PAYARA_HTTPS_PORT" \
+        >> "$LAB2_HOME/logs/gate.log" 2>&1 < /dev/null &
+    echo $! > "$GATE_PID"
+    sleep 1
+    gate_running || { echo "https-gate не запустился, см. $LAB2_HOME/logs/gate.log" >&2; exit 1; }
+}
+
+stop_gate() {
+    gate_running && kill "$(cat "$GATE_PID")" || true
+    rm -f "$GATE_PID"
+}
+
 wait_tomcat() {
     local i
     for i in $(seq 1 90); do
@@ -239,7 +273,9 @@ status() {
                "http://localhost:$TOMCAT_HTTP_PORT/api/v1/bands" \
                "http://localhost:$TOMCAT_HTTP_PORT/" \
                "http://localhost:$PAYARA_HTTP_PORT/api/v1/grammy/band/0/participants/remove" \
-               "http://localhost:$PAYARA_HTTP_PORT/"; do
+               "http://localhost:$PAYARA_HTTP_PORT/" \
+               "http://localhost:$TOMCAT_HTTPS_PORT/client/" \
+               "http://localhost:$PAYARA_HTTPS_PORT/api/v1/grammy/band/0/participants/remove"; do
         code=$(curl -sk -o /dev/null -X "$([[ $url == *grammy* ]] && echo POST || echo GET)" \
             -w '%{http_code} %{redirect_url}' --max-time 10 "$url" || true)
         printf '  %-80s %s\n' "$url" "$code"
@@ -250,9 +286,9 @@ cmd="${1:-status}"
 mkdir -p "$LAB2_HOME"
 case "$cmd" in
     setup) setup_certs; write_conf; setup_tomcat; setup_payara ;;
-    deploy) deploy_wars; status ;;
-    start) start_tomcat; start_payara; status ;;
-    stop) stop_tomcat; payara_running && adm stop-domain "$DOMAIN" || true ;;
+    deploy) deploy_wars; start_gate; status ;;
+    start) start_tomcat; start_payara; start_gate; status ;;
+    stop) stop_gate; stop_tomcat; payara_running && adm stop-domain "$DOMAIN" || true ;;
     restart) "$0" stop; "$0" start ;;
     status) status ;;
     *) echo "Использование: $0 setup|deploy|start|stop|restart|status" >&2; exit 2 ;;
