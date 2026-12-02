@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tomcat для MusicBand Service и клиента (лабораторная №2).
+  - порт shutdown отключён (-1): остановка через PID (bin/catalina.sh stop -force);
+  - @HTTPS_PORT@: единственный коннектор, обслуживающий запросы (TLS, самоподписанный сертификат);
+  - @HTTP_PORT@: незашифрованный коннектор только для перенаправления на HTTPS
+    (security-constraint CONFIDENTIAL в web.xml приложений -> 302 на redirectPort);
+  - relaxedQueryChars="[]": параметры filter[...] можно передавать без URL-кодирования скобок.
+-->
+<Server port="-1" shutdown="SHUTDOWN">
+  <Listener className="org.apache.catalina.startup.VersionLoggerListener" />
+  <Listener className="org.apache.catalina.core.JreMemoryLeakPreventionListener" />
+  <Listener className="org.apache.catalina.mbeans.GlobalResourcesLifecycleListener" />
+  <Listener className="org.apache.catalina.core.ThreadLocalLeakPreventionListener" />
+
+  <Service name="Catalina">
+    <Connector port="@HTTP_PORT@" address="@BIND_ADDRESS@" protocol="org.apache.coyote.http11.Http11NioProtocol"
+               redirectPort="@HTTPS_PORT@" relaxedQueryChars="[]" maxThreads="20"
+               connectionTimeout="20000" server="soa-lab2" />
+
+    <Connector port="@HTTPS_PORT@" address="@BIND_ADDRESS@" protocol="org.apache.coyote.http11.Http11NioProtocol"
+               SSLEnabled="true" scheme="https" secure="true" relaxedQueryChars="[]"
+               maxThreads="50" connectionTimeout="20000" server="soa-lab2">
+      <SSLHostConfig protocols="TLSv1.2+TLSv1.3">
+        <Certificate certificateKeystoreFile="@KEYSTORE@"
+                     certificateKeystorePassword="@KEYSTORE_PASSWORD@"
+                     certificateKeystoreType="PKCS12" type="RSA" />
+      </SSLHostConfig>
+    </Connector>
+
+    <Engine name="Catalina" defaultHost="localhost">
+      <Host name="localhost" appBase="webapps" unpackWARs="true" autoDeploy="false">
+        <Valve className="org.apache.catalina.valves.AccessLogValve" directory="logs"
+               prefix="access" suffix=".log" pattern="%h %t &quot;%r&quot; %s %b %Dms" />
+        <Valve className="org.apache.catalina.valves.ErrorReportValve" showReport="false" showServerInfo="false" />
+      </Host>
+    </Engine>
+  </Service>
+</Server>
