@@ -61,7 +61,9 @@ python scripts/check_helios.py
 | Клиент | Spring MVC 6 + Thymeleaf | Tomcat 10.1 | `https://localhost:40917/client/` |
 
 - Доступ только по **HTTPS** с самоподписанными сертификатами (`deploy/gen-certs.sh`, ключи генерируются на сервере).
-  HTTP-порты (Tomcat `40918`, Payara `42080`) данных не отдают и **автоматически перенаправляют на HTTPS** (302).
+  HTTP-порты (Tomcat `40918`, Payara `42080`) данных не отдают и **автоматически перенаправляют на HTTPS** (302)
+  любой путь: приложения защищены `CONFIDENTIAL`, а корневое приложение `services/root-redirect` (контекст `/`)
+  перенаправляет всё остальное.
 - Grammy проверяет сертификат MusicBand через собственный truststore; клиент — сертификаты обоих сервисов.
 - Данные хранятся в личной схеме студента в БД `studs` (таблицы `soa_lab2_music_band`, `soa_lab2_grammy_award`);
   пароль берётся драйвером из `~/.pgpass`.
@@ -75,6 +77,8 @@ python scripts/check_helios.py
 
 SSH-хост — `helios.se.ifmo.ru` из `~/.ssh/config` (порт 2222). На Helios стенд лежит в `~/soa-lab2`
 (квота домашнего каталога ~1 ГБ: архивы скачиваются во `/var/tmp`, OSGi-кэш Payara вынесен туда же).
+Админ-порт Payara (`42048`) слушает только `127.0.0.1` и защищён паролем из `~/soa-lab2/conf/payara-admin.pass`
+(`asadmin --user admin --passwordfile ~/soa-lab2/conf/payara-admin.pass --port 42048 ...`).
 
 ### Открыть клиент
 
@@ -89,8 +93,10 @@ ssh -N -L 40917:localhost:40917 -L 40918:localhost:40918 -L 42081:localhost:4208
 
 ```sh
 python3 tests/contract_test.py --musicband https://localhost:40917/api/v1 --grammy https://localhost:42081/api/v1 \
-    --http-redirect http://localhost:40918/api/v1/bands --http-redirect http://localhost:42080/api/v1/grammy/band/1/reward/SOUL
+    --http-redirect http://localhost:40918/api/v1/bands --http-redirect http://localhost:40918/client/bands \
+    --http-redirect http://localhost:40918/ --http-redirect http://localhost:42080/api/v1/grammy/band/1/reward/SOUL \
+    --http-redirect http://localhost:42080/nope
 ```
 
-Тесты (87 проверок) покрывают CRUD, фильтрацию/сортировку/пагинацию, спецоперации, коды 400/404/422 и XML-формат ошибок,
+Для этой команды в туннель добавьте `-L 42080:localhost:42080`. Тесты (89 проверок) покрывают CRUD, фильтрацию/сортировку/пагинацию, спецоперации, коды 400/404/422 и XML-формат ошибок,
 операции Grammy и перенаправление HTTP → HTTPS. Локально нужен PostgreSQL и `-Dsoa.config=<файл>` с `db.url`/`db.user`/`db.password`.

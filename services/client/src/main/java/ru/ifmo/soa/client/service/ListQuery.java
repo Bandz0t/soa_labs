@@ -33,7 +33,8 @@ public class ListQuery {
     }
 
     public static final String GTE = "numberOfParticipants][gte";
-    public static final int SORT_ROWS = 4;
+    /** Пустых строк сортировки в форме не меньше 2, всего - от 4 до числа полей (12). */
+    public static final int MIN_SORT_ROWS = 4;
 
     public record SortRow(String field, String dir) {
     }
@@ -70,7 +71,8 @@ public class ListQuery {
     /** Строки сортировки для формы (заполненные + пустые до SORT_ROWS). */
     public List<SortRow> sortRowsForForm() {
         List<SortRow> rows = new ArrayList<>(sort);
-        while (rows.size() < SORT_ROWS) {
+        int target = Math.min(FIELDS.size(), Math.max(MIN_SORT_ROWS, sort.size() + 2));
+        while (rows.size() < target) {
             rows.add(new SortRow("", "asc"));
         }
         return rows;

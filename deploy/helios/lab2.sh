@@ -37,6 +37,25 @@ DIST="$LAB2_HOME/dist"
 
 export AS_EXTRA_JAVA_OPTS="-Xmx128m"
 ASADMIN="$PAYARA_DIR/bin/asadmin"
+# Пароль администратора Payara (сервер общий: без пароля любой пользователь Helios мог бы
+# управлять доменом через локальный admin-порт). Генерируется при первой настройке.
+ADMIN_PASS_FILE="$CONF/payara-admin.pass"
+
+adm() {
+    "$ASADMIN" --user admin --passwordfile "$ADMIN_PASS_FILE" --port "$PAYARA_ADMIN_PORT" "$@"
+}
+
+ensure_admin_password() {
+    [[ -f "$CONF/.payara-admin-password-set" ]] && return
+    local pw tmp
+    pw="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
+    tmp="$(mktemp "$CONF/.chg.XXXXXX")"
+    printf 'AS_ADMIN_PASSWORD=\nAS_ADMIN_NEWPASSWORD=%s\n' "$pw" > "$tmp"
+    "$ASADMIN" --user admin --passwordfile "$tmp" --port "$PAYARA_ADMIN_PORT" change-admin-password
+    rm -f "$tmp"
+    (umask 077; printf 'AS_ADMIN_PASSWORD=%s\n' "$pw" > "$ADMIN_PASS_FILE")
+    touch "$CONF/.payara-admin-password-set"
+}
 
 log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 
@@ -65,7 +84,7 @@ setup_certs() {
 
 write_conf() {
     log "Конфигурация приложений ($CONF)"
-    mkdir -p "$CONF"
+    mkdir -p "$CONF" && chmod 700 "$CONF"
     # Пароль БД не хранится: драйвер PostgreSQL читает ~/.pgpass.
     cat > "$CONF/musicband.properties" <<CONF_EOF
 db.url=$DB_URL
@@ -133,7 +152,8 @@ setup_payara() {
         -destalias soa-lab2 -destkeypass changeit >/dev/null
 
     start_payara
-    local A=("$ASADMIN" --port "$PAYARA_ADMIN_PORT")
+    ensure_admin_password
+    local A=(adm)
     "${A[@]}" set configs.config.server-config.network-config.protocols.protocol.http-listener-2.ssl.cert-nickname=soa-lab2
     "${A[@]}" set configs.config.server-config.network-config.network-listeners.network-listener.admin-listener.address=127.0.0.1
     "${A[@]}" set configs.config.server-config.network-config.network-listeners.network-listener.http-listener-1.address="$BIND_ADDRESS"
@@ -145,7 +165,7 @@ setup_payara() {
     grep -q -- '-Xmx512m' <<<"$opts" && "${A[@]}" delete-jvm-options -Xmx512m
     grep -q -- '-Xmx384m' <<<"$opts" || "${A[@]}" create-jvm-options -Xmx384m
     grep -q -- '-Dsoa.config=' <<<"$opts" || "${A[@]}" create-jvm-options "-Dsoa.config=$CONF/grammy.properties"
-    "$ASADMIN" stop-domain "$DOMAIN"
+    adm stop-domain "$DOMAIN"
     relocate_osgi_cache
 }
 
@@ -170,17 +190,20 @@ start_payara() {
 
 deploy_wars() {
     log "Развёртывание WAR"
-    [[ -f "$DIST/musicband.war" && -f "$DIST/grammy.war" ]] || { echo "Нет WAR в $DIST" >&2; exit 1; }
+    [[ -f "$DIST/musicband.war" && -f "$DIST/grammy.war" && -f "$DIST/root.war" ]] || { echo "Нет WAR в $DIST" >&2; exit 1; }
     stop_tomcat
     rm -rf "$TOMCAT_DIR/webapps/"*
     cp "$DIST/musicband.war" "$TOMCAT_DIR/webapps/api#v1.war"
+    # Корневой контекст: любой http-запрос вне приложений тоже перенаправляется на HTTPS.
+    cp "$DIST/root.war" "$TOMCAT_DIR/webapps/ROOT.war"
     [[ -f "$DIST/client.war" ]] && cp "$DIST/client.war" "$TOMCAT_DIR/webapps/client.war"
     start_tomcat
     start_payara
     # Первый deploy после пересоздания OSGi-кэша иногда падает ("ServiceLocatorImpl ... shut down"):
     # повторяем один раз.
-    "$ASADMIN" --port "$PAYARA_ADMIN_PORT" deploy --force=true --name grammy "$DIST/grammy.war" \
-        || "$ASADMIN" --port "$PAYARA_ADMIN_PORT" deploy --force=true --name grammy "$DIST/grammy.war"
+    adm deploy --force=true --name grammy "$DIST/grammy.war" \
+        || adm deploy --force=true --name grammy "$DIST/grammy.war"
+    adm deploy --force=true --name root "$DIST/root.war"
     # Квота: исходные WAR больше не нужны (Tomcat и Payara держат свои копии).
     rm -f "$DIST"/*.war
 }
@@ -214,7 +237,9 @@ status() {
                "https://localhost:$PAYARA_HTTPS_PORT/api/v1/grammy/band/0/participants/remove" \
                "https://localhost:$TOMCAT_HTTPS_PORT/client/" \
                "http://localhost:$TOMCAT_HTTP_PORT/api/v1/bands" \
-               "http://localhost:$PAYARA_HTTP_PORT/api/v1/grammy/band/0/participants/remove"; do
+               "http://localhost:$TOMCAT_HTTP_PORT/" \
+               "http://localhost:$PAYARA_HTTP_PORT/api/v1/grammy/band/0/participants/remove" \
+               "http://localhost:$PAYARA_HTTP_PORT/"; do
         code=$(curl -sk -o /dev/null -X "$([[ $url == *grammy* ]] && echo POST || echo GET)" \
             -w '%{http_code} %{redirect_url}' --max-time 10 "$url" || true)
         printf '  %-80s %s\n' "$url" "$code"
@@ -227,7 +252,7 @@ case "$cmd" in
     setup) setup_certs; write_conf; setup_tomcat; setup_payara ;;
     deploy) deploy_wars; status ;;
     start) start_tomcat; start_payara; status ;;
-    stop) stop_tomcat; payara_running && "$ASADMIN" stop-domain "$DOMAIN" || true ;;
+    stop) stop_tomcat; payara_running && adm stop-domain "$DOMAIN" || true ;;
     restart) "$0" stop; "$0" start ;;
     status) status ;;
     *) echo "Использование: $0 setup|deploy|start|stop|restart|status" >&2; exit 2 ;;

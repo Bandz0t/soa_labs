@@ -133,3 +133,4 @@
 | **L2-03** | Развёртывание на Helios: HTTPS-only, HTTP → HTTPS, сертификаты, скрипты | `task/lab2-03-helios-deploy` | `PR_OPEN` |
 | **L2-04** | Клиент (Spring MVC + Thymeleaf): все операции, человекочитаемый вывод, ошибки сервисов | `task/lab2-04-client` | `PR_OPEN` |
 | **L2-05** | Документация, servers в OpenAPI, контрактные тесты на Helios | `task/lab2-05-docs` | `PR_OPEN` |
+| **L2-06** | Редирект HTTP → HTTPS для любых путей (корневое приложение), пароль админки Payara, сортировка по 12 полям | `task/lab2-06-hardening` | `PR_OPEN` |
