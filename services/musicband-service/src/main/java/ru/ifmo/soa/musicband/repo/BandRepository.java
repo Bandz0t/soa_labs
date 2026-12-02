@@ -26,7 +26,7 @@ import java.util.Optional;
 
 @Repository
 public class BandRepository {
-    private static final String TABLE = "soa_lab2.music_band";
+    private static final String TABLE = "soa_lab2_music_band";
     private static final String COLUMNS = "id, name, coord_x, coord_y, creation_date, number_of_participants, genre, "
             + "front_man_name, front_man_weight, location_x, location_y, location_name";
 

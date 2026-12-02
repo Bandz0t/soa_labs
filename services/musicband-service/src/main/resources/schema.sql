@@ -1,6 +1,5 @@
-CREATE SCHEMA IF NOT EXISTS soa_lab2;
-
-CREATE TABLE IF NOT EXISTS soa_lab2.music_band (
+-- Таблица создаётся в схеме по умолчанию (search_path; на Helios - личная схема студента).
+CREATE TABLE IF NOT EXISTS soa_lab2_music_band (
     id                     SERIAL PRIMARY KEY,
     name                   TEXT             NOT NULL CHECK (name <> ''),
     coord_x                BIGINT           NOT NULL CHECK (coord_x > -620),

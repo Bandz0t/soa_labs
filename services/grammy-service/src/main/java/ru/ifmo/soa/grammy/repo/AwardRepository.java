@@ -21,7 +21,7 @@ public class AwardRepository {
     public GrammyAward save(int bandId, MusicGenre genre) {
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.SECONDS);
         Long id = jdbc.queryForObject(
-                "INSERT INTO soa_lab2.grammy_award (band_id, genre, awarded_at) VALUES (?, ?, ?) RETURNING id",
+                "INSERT INTO soa_lab2_grammy_award (band_id, genre, awarded_at) VALUES (?, ?, ?) RETURNING id",
                 Long.class, bandId, genre.name(), now);
         GrammyAward award = new GrammyAward();
         award.id = id == null ? 0 : id;
