@@ -5,6 +5,9 @@
   - @HTTPS_PORT@: единственный коннектор, обслуживающий запросы (TLS, самоподписанный сертификат);
   - @HTTP_PORT@: незашифрованный коннектор только для перенаправления на HTTPS
     (security-constraint CONFIDENTIAL в web.xml приложений -> 302 на redirectPort);
+  - оба коннектора слушают только 127.0.0.1 на внутренних портах; публичные порты держит
+    шлюз deploy/helios/https-gate.py (TLS -> сюда, обычный HTTP -> 302 на https://);
+    @REDIRECT_PORT@ - публичный HTTPS-порт для перенаправления;
   - relaxedQueryChars="[]": параметры filter[...] можно передавать без URL-кодирования скобок.
 -->
 <Server port="-1" shutdown="SHUTDOWN">
@@ -15,7 +18,7 @@
 
   <Service name="Catalina">
     <Connector port="@HTTP_PORT@" address="@BIND_ADDRESS@" protocol="org.apache.coyote.http11.Http11NioProtocol"
-               redirectPort="@HTTPS_PORT@" relaxedQueryChars="[]" maxThreads="20"
+               redirectPort="@REDIRECT_PORT@" relaxedQueryChars="[]" maxThreads="20"
                connectionTimeout="20000" server="soa-lab2" />
 
     <Connector port="@HTTPS_PORT@" address="@BIND_ADDRESS@" protocol="org.apache.coyote.http11.Http11NioProtocol"
