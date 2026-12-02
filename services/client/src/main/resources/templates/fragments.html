@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' — MusicBand & Grammy'">MusicBand</title>
+    <link rel="stylesheet" th:href="@{/static/style.css}">
+</head>
+<body>
+
+<header th:fragment="nav(active)" class="top">
+    <div class="brand">MusicBand &amp; Grammy <span>клиент ЛР №2 СОА</span></div>
+    <nav>
+        <a th:href="@{/bands}" th:classappend="${active == 'bands'} ? 'on'">Коллекция</a>
+        <a th:href="@{/bands/new}" th:classappend="${active == 'new'} ? 'on'">Новая группа</a>
+        <a th:href="@{/special}" th:classappend="${active == 'special'} ? 'on'">Спецоперации</a>
+        <a th:href="@{/grammy}" th:classappend="${active == 'grammy'} ? 'on'">Grammy</a>
+    </nav>
+</header>
+
+<div th:fragment="alerts">
+    <div class="alert ok" th:if="${notice}" th:text="${notice}">Готово</div>
+    <div class="alert err" th:if="${error}" role="alert">
+        <strong th:text="${error.title}">Ошибка</strong>
+        <p th:if="${error.invalidData}">Данные не прошли проверку на стороне сервиса — исправьте поля и отправьте снова.</p>
+        <p><span class="muted" th:text="${error.service} + ':'">Сервис:</span> <span th:text="${error.message}">сообщение</span></p>
+    </div>
+</div>
+
+<table th:fragment="bandTable(bands)" class="grid">
+    <thead>
+    <tr>
+        <th>ID</th><th>Название</th><th>Координаты (x; y)</th><th>Создана</th>
+        <th>Участников</th><th>Жанр</th><th>Фронтмен</th><th></th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="b : ${bands}">
+        <td th:text="${b.id}">1</td>
+        <td><a th:href="@{/bands/{id}(id=${b.id})}" th:text="${b.name}">Name</a></td>
+        <td th:text="${b.coordinates.x} + '; ' + ${b.coordinates.y}">1; 2</td>
+        <td th:text="${@fmt.date(b.creationDate)}">date</td>
+        <td th:text="${@fmt.number(b.numberOfParticipants)}">5</td>
+        <td th:text="${b.genre != null} ? ${b.genre.title} : '—'">Соул</td>
+        <td th:text="${b.frontMan != null} ? ${@fmt.person(b.frontMan)} : '—'">person</td>
+        <td class="actions">
+            <a th:href="@{/bands/{id}/edit(id=${b.id})}">Изменить</a>
+            <form th:action="@{/bands/{id}/delete(id=${b.id})}" method="post"
+                  onsubmit="return confirm('Удалить группу?')">
+                <button type="submit" class="link danger">Удалить</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<p th:fragment="footer" class="footer muted">Данные запрашиваются у сервисов по HTTPS в формате XML.</p>
+</body>
+</html>

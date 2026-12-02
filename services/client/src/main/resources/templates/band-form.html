@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments :: head(${mode == 'edit'} ? 'Изменение группы' : 'Новая группа')}"></head>
+<body>
+<header th:replace="~{fragments :: nav(${mode == 'edit'} ? 'bands' : 'new')}"></header>
+<main>
+    <h1 th:text="${mode == 'edit'} ? 'Изменение группы #' + ${bandId} : 'Новая музыкальная группа'">Группа</h1>
+    <div th:replace="~{fragments :: alerts}"></div>
+    <p class="muted">Значения отправляются сервису как введены; проверку выполняет MusicBand Service.
+        Пустое необязательное поле означает «не задано».
+        <th:block th:if="${mode == 'edit'}">Редактирование — полная замена: очищенные необязательные поля станут пустыми.</th:block></p>
+
+    <form method="post" th:object="${form}"
+          th:action="${mode == 'edit'} ? @{/bands/{id}(id=${bandId})} : @{/bands}" class="panel form">
+        <fieldset>
+            <legend>Группа</legend>
+            <label><span>Название *</span><input type="text" th:field="*{name}"></label>
+            <label><span>Координата X * (целое, &gt; −620)</span><input type="text" th:field="*{coordX}"></label>
+            <label><span>Координата Y * (дробное)</span><input type="text" th:field="*{coordY}"></label>
+            <label><span>Число участников (&gt; 0)</span><input type="text" th:field="*{participants}"></label>
+            <label><span>Жанр</span>
+                <select th:field="*{genre}">
+                    <option value="">— не задан —</option>
+                    <option th:each="g : ${genres}" th:value="${g.name()}" th:text="${g.title}">g</option>
+                </select>
+            </label>
+        </fieldset>
+        <fieldset>
+            <legend>Фронтмен (необязательно)</legend>
+            <label><span>Имя</span><input type="text" th:field="*{frontManName}"></label>
+            <label><span>Вес, кг (целое, &gt; 0)</span><input type="text" th:field="*{frontManWeight}"></label>
+        </fieldset>
+        <fieldset>
+            <legend>Локация фронтмена (необязательно)</legend>
+            <label class="check"><input type="checkbox" th:field="*{withLocation}"> указать локацию (название может быть пустым)</label>
+            <label><span>X (дробное)</span><input type="text" th:field="*{locationX}"></label>
+            <label><span>Y (целое)</span><input type="text" th:field="*{locationY}"></label>
+            <label><span>Название</span><input type="text" th:field="*{locationName}"></label>
+        </fieldset>
+        <div class="buttons">
+            <button type="submit" th:text="${mode == 'edit'} ? 'Сохранить' : 'Создать'">Создать</button>
+            <a th:href="${mode == 'edit'} ? @{/bands/{id}(id=${bandId})} : @{/bands}" class="button secondary">Отмена</a>
+        </div>
+    </form>
+    <details th:if="${sentXml}" class="panel">
+        <summary>Отправленный XML</summary>
+        <pre th:text="${sentXml}"></pre>
+    </details>
+</main>
+</body>
+</html>

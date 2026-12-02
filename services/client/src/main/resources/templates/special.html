@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments :: head('Спецоперации')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('special')}"></header>
+<main>
+    <h1>Специальные операции</h1>
+    <div th:replace="~{fragments :: alerts}"></div>
+
+    <section class="panel">
+        <h2>Сумма участников всех групп</h2>
+        <form method="get" th:action="@{/special}"><input type="hidden" name="op" value="sum">
+            <button type="submit">Рассчитать</button></form>
+        <p class="lead" th:if="${sum != null}"
+           th:text="'Во всех группах коллекции суммарно ' + ${@fmt.plural(sum, 'участник', 'участника', 'участников')} + ' (группы без указанного числа участников не учитываются).'">sum</p>
+    </section>
+
+    <section class="panel">
+        <h2>Поиск групп по началу названия</h2>
+        <form method="get" th:action="@{/special}" class="inline">
+            <input type="hidden" name="op" value="prefix">
+            <input type="text" name="prefix" th:value="${prefix}" placeholder="например, North">
+            <button type="submit">Найти</button>
+        </form>
+        <p class="muted small">Поиск регистрозависимый.</p>
+        <th:block th:if="${found != null}">
+            <p class="summary" th:if="${found.isEmpty()}" th:text="'Групп, название которых начинается с «' + ${prefix} + '», нет.'"></p>
+            <p class="summary" th:unless="${found.isEmpty()}"
+               th:text="'Найдено ' + ${@fmt.plural(found.size(), 'группа', 'группы', 'групп')} + ' с названием на «' + ${prefix} + '»:'"></p>
+            <th:block th:unless="${found.isEmpty()}">
+                <table th:replace="~{fragments :: bandTable(${found})}"></table>
+            </th:block>
+        </th:block>
+    </section>
+
+    <section class="panel">
+        <h2>Уникальные фронтмены</h2>
+        <form method="get" th:action="@{/special}"><input type="hidden" name="op" value="frontmen">
+            <button type="submit">Показать</button></form>
+        <th:block th:if="${frontMen != null}">
+            <p class="summary" th:if="${frontMen.isEmpty()}">Ни у одной группы не указан фронтмен.</p>
+            <table class="grid" th:unless="${frontMen.isEmpty()}">
+                <thead><tr><th>Имя</th><th>Вес, кг</th><th>Локация</th><th>X</th><th>Y</th></tr></thead>
+                <tbody>
+                <tr th:each="p : ${frontMen}">
+                    <td th:text="${p.name}"></td>
+                    <td th:text="${p.weight}"></td>
+                    <td th:text="${p.location != null} ? '«' + ${p.location.name} + '»' : 'не указана'"></td>
+                    <td th:text="${p.location != null} ? ${p.location.x} : '—'"></td>
+                    <td th:text="${p.location != null} ? ${p.location.y} : '—'"></td>
+                </tr>
+                </tbody>
+            </table>
+        </th:block>
+    </section>
+</main>
+</body>
+</html>

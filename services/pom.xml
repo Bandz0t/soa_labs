@@ -11,7 +11,7 @@
     <modules>
         <module>musicband-service</module>
         <module>grammy-service</module>
-        <!--<module>client</module>-->
+        <module>client</module>
     </modules>
 
     <properties>
