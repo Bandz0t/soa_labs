@@ -128,9 +128,9 @@
 
 | ID | Название задачи | Ветка | Статус | PR |
 | :---: | :--- | :--- | :---: | :---: |
-| **L2-01** | MusicBand Service (Spring MVC, Tomcat): CRUD, фильтры/сортировка/пагинация, спецоперации, XML-ошибки | `task/lab2-01-musicband-service` | `PR_OPEN` | [#22](https://github.com/Bandz0t/soa_labs/pull/22) |
-| **L2-02** | Grammy Service (Spring MVC, Payara): вызов MusicBand по HTTPS, награды в БД | `task/lab2-02-grammy-service` | `PR_OPEN` | [#23](https://github.com/Bandz0t/soa_labs/pull/23) |
-| **L2-03** | Развёртывание на Helios: HTTPS-only, HTTP → HTTPS, сертификаты, скрипты | `task/lab2-03-helios-deploy` | `PR_OPEN` | [#24](https://github.com/Bandz0t/soa_labs/pull/24) |
-| **L2-04** | Клиент (Spring MVC + Thymeleaf): все операции, человекочитаемый вывод, ошибки сервисов | `task/lab2-04-client` | `PR_OPEN` | [#25](https://github.com/Bandz0t/soa_labs/pull/25) |
-| **L2-05** | Документация, servers в OpenAPI, контрактные тесты на Helios | `task/lab2-05-docs` | `PR_OPEN` | [#26](https://github.com/Bandz0t/soa_labs/pull/26) |
-| **L2-06** | Редирект HTTP → HTTPS для любых путей (корневое приложение), пароль админки Payara, сортировка по 12 полям | `task/lab2-06-hardening` | `PR_OPEN` | [#27](https://github.com/Bandz0t/soa_labs/pull/27) |
+| **L2-01** | MusicBand Service (Spring MVC, Tomcat): CRUD, фильтры/сортировка/пагинация, спецоперации, XML-ошибки | `task/lab2-01-musicband-service` | `DONE` | [#22](https://github.com/Bandz0t/soa_labs/pull/22) |
+| **L2-02** | Grammy Service (Spring MVC, Payara): вызов MusicBand по HTTPS, награды в БД | `task/lab2-02-grammy-service` | `DONE` | [#23](https://github.com/Bandz0t/soa_labs/pull/23) |
+| **L2-03** | Развёртывание на Helios: HTTPS-only, HTTP → HTTPS, сертификаты, скрипты | `task/lab2-03-helios-deploy` | `DONE` | [#24](https://github.com/Bandz0t/soa_labs/pull/24) |
+| **L2-04** | Клиент (Spring MVC + Thymeleaf): все операции, человекочитаемый вывод, ошибки сервисов | `task/lab2-04-client` | `DONE` | [#25](https://github.com/Bandz0t/soa_labs/pull/25) |
+| **L2-05** | Документация, servers в OpenAPI, контрактные тесты на Helios | `task/lab2-05-docs` | `DONE` | [#26](https://github.com/Bandz0t/soa_labs/pull/26) |
+| **L2-06** | Редирект HTTP → HTTPS для любых путей (корневое приложение), пароль админки Payara, сортировка по 12 полям | `task/lab2-06-hardening` | `DONE` | [#27](https://github.com/Bandz0t/soa_labs/pull/27) |

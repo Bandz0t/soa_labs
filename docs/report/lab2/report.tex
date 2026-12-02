@@ -1,0 +1,471 @@
+%% Отчёт по лабораторной работе №1 по дисциплине "Сервис-ориентированная архитектура"
+\documentclass[14pt,russian]{extarticle}
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[a4paper]{geometry}
+\geometry{verbose,tmargin=20mm,bmargin=20mm,lmargin=25mm,rmargin=15mm}
+\usepackage{babel}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{indentfirst}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, backgrounds}
+\usepackage[pdfusetitle,
+ bookmarks=true,bookmarksnumbered=true,bookmarksopen=false,
+ breaklinks=true,pdfborder={0 0 0},colorlinks=true,
+ linkcolor=black,citecolor=blue,urlcolor=blue]
+ {hyperref}
+\usepackage{caption}
+\captionsetup{labelfont=bf,labelsep=endash}
+\captionsetup[table]{singlelinecheck=false,justification=raggedright}
+
+\setstretch{1.15}
+\setlength{\parindent}{1.25cm}
+
+% Настройка листингов кода с поддержкой кириллицы
+\renewcommand{\lstlistingname}{Листинг}
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  columns=fixed,
+  basewidth=0.5em,
+  breaklines=true,
+  frame=single,
+  numbers=left,
+  numberstyle=\ttfamily\tiny\color{gray},
+  numbersep=5pt,
+  tabsize=2,
+  showstringspaces=false,
+  keepspaces=true,
+  backgroundcolor=\color{gray!4},
+  rulecolor=\color{gray!40},
+  extendedchars=true,
+  literate=
+    {а}{{\selectfont\char224}}1
+    {б}{{\selectfont\char225}}1
+    {в}{{\selectfont\char226}}1
+    {г}{{\selectfont\char227}}1
+    {д}{{\selectfont\char228}}1
+    {е}{{\selectfont\char229}}1
+    {ё}{{\"e}}1
+    {ж}{{\selectfont\char230}}1
+    {з}{{\selectfont\char231}}1
+    {и}{{\selectfont\char232}}1
+    {й}{{\selectfont\char233}}1
+    {к}{{\selectfont\char234}}1
+    {л}{{\selectfont\char235}}1
+    {м}{{\selectfont\char236}}1
+    {н}{{\selectfont\char237}}1
+    {о}{{\selectfont\char238}}1
+    {п}{{\selectfont\char239}}1
+    {р}{{\selectfont\char240}}1
+    {с}{{\selectfont\char241}}1
+    {т}{{\selectfont\char242}}1
+    {у}{{\selectfont\char243}}1
+    {ф}{{\selectfont\char244}}1
+    {х}{{\selectfont\char245}}1
+    {ц}{{\selectfont\char246}}1
+    {ч}{{\selectfont\char247}}1
+    {ш}{{\selectfont\char248}}1
+    {щ}{{\selectfont\char249}}1
+    {ъ}{{\selectfont\char250}}1
+    {ы}{{\selectfont\char251}}1
+    {ь}{{\selectfont\char252}}1
+    {э}{{\selectfont\char253}}1
+    {ю}{{\selectfont\char254}}1
+    {я}{{\selectfont\char255}}1
+    {А}{{\selectfont\char192}}1
+    {Б}{{\selectfont\char193}}1
+    {В}{{\selectfont\char194}}1
+    {Г}{{\selectfont\char195}}1
+    {Д}{{\selectfont\char196}}1
+    {Е}{{\selectfont\char197}}1
+    {Ё}{{\"E}}1
+    {Ж}{{\selectfont\char198}}1
+    {З}{{\selectfont\char199}}1
+    {И}{{\selectfont\char200}}1
+    {Й}{{\selectfont\char201}}1
+    {К}{{\selectfont\char202}}1
+    {Л}{{\selectfont\char203}}1
+    {М}{{\selectfont\char204}}1
+    {Н}{{\selectfont\char205}}1
+    {О}{{\selectfont\char206}}1
+    {П}{{\selectfont\char207}}1
+    {Р}{{\selectfont\char208}}1
+    {С}{{\selectfont\char209}}1
+    {Т}{{\selectfont\char210}}1
+    {У}{{\selectfont\char211}}1
+    {Ф}{{\selectfont\char212}}1
+    {Х}{{\selectfont\char213}}1
+    {Ц}{{\selectfont\char214}}1
+    {Ч}{{\selectfont\char215}}1
+    {Ш}{{\selectfont\char216}}1
+    {Щ}{{\selectfont\char217}}1
+    {Ъ}{{\selectfont\char218}}1
+    {Ы}{{\selectfont\char219}}1
+    {Ь}{{\selectfont\char220}}1
+    {Э}{{\selectfont\char221}}1
+    {Ю}{{\selectfont\char222}}1
+    {Я}{{\selectfont\char223}}1
+    {«}{{\guillemotleft}}1
+    {»}{{\guillemotright}}1
+    {—}{{---}}1
+    {–}{{--}}1
+    {№}{{\textnumero}}1
+}
+
+\lstdefinelanguage{XML}{morestring=[b]", morecomment=[s]{<?}{?>}, morecomment=[s]{<!--}{-->}, keywords={}}
+
+\begin{document}
+\sloppy
+
+\begin{titlepage}
+\begin{center}
+{\small Федеральное государственное автономное образовательное учреждение высшего образования}\\
+\textbf{\large \guillemotleft Национальный исследовательский университет ИТМО\guillemotright}\\[2mm]
+{\large Факультет программной инженерии и компьютерной техники}\\[1mm]
+{\large Кафедра вычислительной техники}
+\end{center}
+
+\vspace{25mm}
+
+\begin{center}
+{\Large\textbf{ОТЧЁТ ПО ЛАБОРАТОРНОЙ РАБОТЕ № 2}}\\[3mm]
+{\large по дисциплине}\\[2mm]
+\textbf{\Large \guillemotleft Сервис-ориентированная архитектура\guillemotright}\\[6mm]
+\textbf{\large Тема:} \guillemotleft Реализация RESTful веб-сервисов на Spring MVC в контейнерах Tomcat и Payara, клиентское приложение и защищённое развёртывание по HTTPS на сервере Helios\guillemotright
+\end{center}
+
+\vspace{35mm}
+
+\begin{flushright}
+\begin{minipage}{0.55\textwidth}
+\textbf{Выполнили:}\\[1.5mm]
+студент гр. P3416\\
+\textbf{Мельников Тимофей Максимович}\\[2mm]
+студент гр. P3418\\
+\textbf{Беляков Никита Николаевич}\\[4mm]
+\textbf{Преподаватель:}\\
+\textbf{Цопа Евгений Алексеевич}
+\end{minipage}
+\end{flushright}
+
+\vfill
+
+\begin{center}
+{\large Санкт-Петербург}\\
+{\large 2026 г.}
+\end{center}
+\end{titlepage}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ==========================================
+\section{Задание}
+
+На основе спецификации, разработанной в лабораторной работе №1 (\texttt{openapi/openapi.yaml}: коллекция \texttt{MusicBand} и сервис \texttt{Grammy}, формат XML), требуется реализовать два веб-сервиса и клиентское приложение.
+
+\begin{enumerate}
+  \item \textbf{Первый («вызываемый») сервис} реализуется на \textbf{Spring MVC REST} и развёртывается на сервере приложений \textbf{Apache Tomcat}.
+  \item \textbf{Второй сервис} реализуется на \textbf{Spring MVC REST}, развёртывается на сервере приложений \textbf{Payara} и вызывает API первого сервиса.
+  \item Все описанные в спецификации функции должны быть реализованы в строгом соответствии с ней.
+  \item Оба сервиса доступны \textbf{только по протоколу HTTPS} с самоподписанными сертификатами; доступ по HTTP запрещён. Дополнительное требование: обращение по HTTP \textbf{автоматически перенаправляется на HTTPS}.
+  \item Клиентское приложение может использовать любой веб-фреймворк, работающий на сервере Helios. Клиент должен покрывать весь набор возможностей API, включая сортировку, фильтрацию и постраничный вывод, отображать данные в «человеческом» виде (абзацы, таблицы) и информировать пользователя об ошибках на стороне сервисов, в том числе о невалидных данных.
+  \item Все компоненты развёртываются на сервере Helios.
+\end{enumerate}
+
+% ==========================================
+\section{Архитектура решения}
+
+\subsection{Состав и размещение компонентов}
+
+Решение оформлено как многомодульный Maven-проект \texttt{services/} (Java 17, Spring Framework 6.2, Jakarta EE 10, без Spring Boot): каждый модуль собирается в обычный WAR-архив, который разворачивается в контейнере сервлетов стандартным образом.
+
+\begin{table}[H]
+\caption{Модули и их размещение на Helios}
+\small
+\begin{tabularx}{\textwidth}{@{}l l l X@{}}
+\toprule
+Модуль & Сервер & Контекст & Назначение \\
+\midrule
+\texttt{musicband-service} & Tomcat 10.1.62 & \texttt{/api/v1} & Сервис 1: CRUD коллекции, фильтрация, сортировка, пагинация, спецоперации \\
+\texttt{grammy-service} & Payara 6.2025.11 & \texttt{/api/v1} & Сервис 2: удаление участника, награждение; вызывает сервис 1 по HTTPS \\
+\texttt{client} & Tomcat 10.1.62 & \texttt{/client} & Клиент: Spring MVC + Thymeleaf (серверный рендеринг HTML) \\
+\texttt{root-redirect} & Tomcat и Payara & \texttt{/} & Перенаправление любых HTTP-путей на HTTPS \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\caption{Порты}
+\small
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+Порт & Слушает & Назначение \\
+\midrule
+40917 & шлюз & HTTPS $\to$ Tomcat (MusicBand Service, клиент); HTTP $\to$ 302 на HTTPS \\
+40918 & шлюз & HTTP: только перенаправление 302 на 40917 \\
+42081 & шлюз & HTTPS $\to$ Payara (Grammy Service); HTTP $\to$ 302 на HTTPS \\
+42080 & шлюз & HTTP: только перенаправление 302 на 42081 \\
+40919, 40920 & Tomcat & внутренние HTTPS/HTTP-коннекторы (только \texttt{127.0.0.1}) \\
+42091, 42092 & Payara & внутренние HTTPS/HTTP-listener'ы (только \texttt{127.0.0.1}) \\
+42048 & Payara & административный порт (только \texttt{127.0.0.1}, с паролем) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Схема взаимодействия}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners, align=center, minimum width=3.6cm, minimum height=1.2cm, fill=gray!6},
+  db/.style={draw, cylinder, shape border rotate=90, aspect=0.25, align=center, minimum width=2.6cm, minimum height=1.3cm, fill=gray!6},
+  arr/.style={-{Stealth}, thick}, node distance=1.4cm and 2.2cm]
+\node[box] (user) {Браузер\\пользователя};
+\node[box, right=of user] (client) {Клиент \texttt{/client}\\(Tomcat, HTTPS)};
+\node[box, above right=0.6cm and 2.2cm of client] (mb) {MusicBand Service\\(Tomcat :40917)};
+\node[box, below right=0.6cm and 2.2cm of client] (gr) {Grammy Service\\(Payara :42081)};
+\node[db, right=1.6cm of mb] (db1) {PostgreSQL\\\scriptsize soa\_lab2\_music\_band};
+\node[db, right=1.6cm of gr] (db2) {PostgreSQL\\\scriptsize soa\_lab2\_grammy\_award};
+\draw[arr] (user) -- node[above]{\scriptsize HTTPS} (client);
+\draw[arr] (client) -- node[above left]{\scriptsize HTTPS, XML} (mb);
+\draw[arr] (client) -- node[below left]{\scriptsize HTTPS, XML} (gr);
+\draw[arr] (gr) -- node[right, align=left]{\scriptsize HTTPS, XML\\\scriptsize GET/PUT /bands/\{id\}} (mb);
+\draw[arr] (mb) -- (db1);
+\draw[arr] (gr) -- (db2);
+\end{tikzpicture}}
+\caption{Взаимодействие компонентов}
+\end{figure}
+
+Каждый HTTPS-канал использует отдельное доверие: Grammy Service доверяет только сертификату MusicBand Service (\texttt{grammy-trust.p12}), клиент доверяет сертификатам обоих сервисов (\texttt{client-trust.p12}). Проверка имени хоста не отключается: в сертификатах указаны SAN \texttt{localhost}, \texttt{127.0.0.1} и имена Helios.
+
+% ==========================================
+\section{Сервис 1: MusicBand Service (Spring MVC, Tomcat)}
+
+\subsection{Структура}
+\begin{itemize}
+  \item \texttt{config} --- \texttt{WebInitializer} (регистрация \texttt{DispatcherServlet} без \texttt{web.xml}-сервлетов), \texttt{WebConfig} (конвертер XML, тип содержимого по умолчанию \texttt{application/xml}), \texttt{AppConfig} (пул соединений HikariCP, \texttt{JdbcTemplate} с таймаутом запроса 10~с, менеджер транзакций, инициализация схемы из \texttt{schema.sql}).
+  \item \texttt{model} --- классы, повторяющие схемы спецификации: \texttt{MusicBand}, \texttt{MusicBandInput}, \texttt{Coordinates}, \texttt{Person}, \texttt{Location}, \texttt{MusicGenre}, ответы списка и спецопераций, \texttt{ErrorResponse}.
+  \item \texttt{repo} --- \texttt{BandField} (описание 12 полей: имя в API, столбец, тип, ограничение), \texttt{BandQuery} (разбор \texttt{filter[...]}, \texttt{sort}, \texttt{page}, \texttt{size}), \texttt{BandRepository} (SQL через \texttt{JdbcTemplate}).
+  \item \texttt{web} --- \texttt{BandController}, \texttt{BandValidator}, \texttt{ApiExceptionHandler} (\texttt{@RestControllerAdvice}), \texttt{ContainerErrorController} (ошибки уровня контейнера в формате XML).
+\end{itemize}
+
+\subsection{Реализованные операции}
+
+\begin{table}[H]
+\caption{Операции MusicBand Service}
+\small
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+Метод & Путь & Поведение \\
+\midrule
+POST & \texttt{/bands} & Создание; \texttt{201 Created}, заголовок \texttt{Location}, тело --- созданный объект с \texttt{id} и \texttt{creationDate} \\
+GET & \texttt{/bands} & Список: фильтры, сортировка, пагинация; \texttt{<musicBands>} с \texttt{page}, \texttt{size}, \texttt{totalPages}, \texttt{totalElements}, \texttt{items} \\
+GET & \texttt{/bands/\{id\}} & \texttt{200} или \texttt{404} \\
+PUT & \texttt{/bands/\{id\}} & Полная замена; опущенные необязательные поля становятся \texttt{null}; \texttt{200}/\texttt{404} \\
+DELETE & \texttt{/bands/\{id\}} & \texttt{204 No Content} или \texttt{404} \\
+GET & \texttt{/bands/participants/sum} & Сумма \texttt{numberOfParticipants} (\texttt{null} считается за 0) \\
+GET & \texttt{/bands/search/by-name-prefix} & Поиск по началу названия (регистрозависимый, \texttt{starts\_with}) \\
+GET & \texttt{/bands/frontmen/unique} & Уникальные непустые фронтмены (\texttt{SELECT DISTINCT}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Фильтрация, сортировка и пагинация}
+\begin{itemize}
+  \item \textbf{Фильтрация:} \texttt{filter[<поле>]=<значение>} по любому из 12 полей (включая вложенные \texttt{coordinates.x}, \texttt{frontMan.location.name} и т.\,д.) и \texttt{filter[numberOfParticipants][gte]}; условия объединяются по «И». Значение проверяется по типу поля; ошибка типа --- \texttt{400}.
+  \item \textbf{Сортировка:} повторяющийся параметр \texttt{sort=<поле>,asc|desc} по любой комбинации 12 полей. Пустые значения всегда в конце (\texttt{NULLS LAST}), последним ключом неявно добавляется \texttt{id asc}, поэтому порядок детерминирован и страницы не пересекаются.
+  \item \textbf{Пагинация:} \texttt{page} с 1, \texttt{size} от 1 до 100. Страница за пределами коллекции возвращает \texttt{200} с пустым \texttt{items}.
+  \item SQL строится динамически только из имён столбцов из белого списка \texttt{BandField}; значения передаются параметрами, что исключает SQL-инъекции.
+\end{itemize}
+
+\subsection{Валидация и обработка ошибок}
+Все ошибки возвращаются в едином формате спецификации \texttt{<error><code><message><timestamp>}:
+\begin{itemize}
+  \item \textbf{400 Bad Request} --- нарушение формата: некорректный XML, неверный корневой элемент, неизвестные или повторяющиеся элементы, значение не того типа, пустой элемент вместо числа, неверный \texttt{id}, параметры запроса. Для строгого разбора используется настроенный \texttt{XmlMapper} (\texttt{FAIL\_ON\_UNKNOWN\_PROPERTIES}, запрет приведения пустой строки) и собственный конвертер \texttt{StrictXmlHttpMessageConverter}, который предварительно проверяет документ через StAX.
+  \item \textbf{422 Unprocessable Entity} --- нарушение ограничений модели: пустое название, \texttt{coordinates.x} $\le -620$, \texttt{numberOfParticipants} $\le 0$, вес фронтмена $\le 0$ и т.\,д. Все нарушения перечисляются в одном сообщении.
+  \item \textbf{404, 405, 406, 415} --- обрабатываются \texttt{@RestControllerAdvice}; ошибки, возникшие в самом контейнере, направляются через \texttt{<error-page>} в \texttt{ContainerErrorController}, который также отвечает XML.
+\end{itemize}
+
+\begin{lstlisting}[language=XML, caption={Реальный ответ на создание группы с невалидными данными (Helios)}]
+HTTP/1.1 422
+<?xml version='1.0' encoding='UTF-8'?><error><code>422</code><message>Поле coordinates.x должно быть больше -620. Поле numberOfParticipants должно быть больше 0.</message><timestamp>2026-12-02T02:09:00Z</timestamp></error>
+\end{lstlisting}
+
+\begin{lstlisting}[language=XML, caption={Реальный ответ на запрос списка: фильтр по жанру SOUL, сортировка по числу участников по убыванию, страница 1 размером 1}]
+<musicBands><page>1</page><size>1</size><totalPages>2</totalPages><totalElements>2</totalElements>
+  <items><musicBand><id>29</id><name>Soul Kitchen</name>
+    <coordinates><x>42</x><y>3.14</y></coordinates>
+    <creationDate>2026-12-02T00:50:02Z</creationDate>
+    <numberOfParticipants>7</numberOfParticipants><genre>SOUL</genre>
+    <frontMan><name>Alex Rivers</name><weight>74</weight>
+      <location><x>59.93</x><y>30</y><name>Санкт-Петербург</name></location></frontMan>
+  </musicBand></items></musicBands>
+\end{lstlisting}
+
+\subsection{Хранение данных}
+Данные хранятся в PostgreSQL (\texttt{pg:5432/studs}) в таблице \texttt{soa\_lab2\_music\_band}; вложенные объекты разложены по столбцам. Ограничения модели продублированы в \texttt{CHECK}-ограничениях таблицы. Таблицы создаются при старте приложения (\texttt{CREATE TABLE IF NOT EXISTS}). Пароль к БД в репозиторий не попадает: он читается из \texttt{\~{}/.pgpass} при развёртывании и записывается в файл конфигурации с правами \texttt{600}.
+
+% ==========================================
+\section{Сервис 2: Grammy Service (Spring MVC, Payara)}
+
+\subsection{Операции}
+\begin{itemize}
+  \item \texttt{POST /grammy/band/\{band-id\}/participants/remove} --- получает группу запросом \texttt{GET /bands/\{id\}} к сервису 1; если число участников не задано или не больше 1, возвращает \texttt{400}; иначе отправляет \texttt{PUT /bands/\{id\}} с числом участников, уменьшенным на 1, и остальными полями без изменений, возвращает обновлённую группу (\texttt{200}).
+  \item \texttt{POST /grammy/band/\{band-id\}/reward/\{genre\}} --- проверяет жанр и существование группы через сервис 1, сохраняет запись о награде в таблицу \texttt{soa\_lab2\_grammy\_award} и возвращает \texttt{201 Created} с объектом \texttt{<grammyAward>}.
+\end{itemize}
+
+\begin{lstlisting}[language=XML, caption={Реальный ответ награждения (Helios)}]
+HTTP/2 201
+<?xml version='1.0' encoding='UTF-8'?><grammyAward><id>13</id><bandId>25</bandId><genre>SOUL</genre><awardedAt>2026-12-02T02:09:01Z</awardedAt></grammyAward>
+\end{lstlisting}
+
+\subsection{Вызов сервиса 1}
+Для вызова используется \texttt{RestClient} (Spring 6) поверх \texttt{java.net.http.HttpClient}. \texttt{SSLContext} строится из truststore с сертификатом MusicBand Service; адрес сервиса 1 обязан начинаться с \texttt{https://} (иначе приложение не стартует). Таймауты: соединение 3~с, чтение 5~с.
+
+\begin{table}[H]
+\caption{Отображение ошибок вызываемого сервиса}
+\small
+\begin{tabularx}{\textwidth}{@{}X l@{}}
+\toprule
+Ситуация при обращении к MusicBand Service & Ответ Grammy Service \\
+\midrule
+404 / 400 / 422 от сервиса 1 & тот же код и сообщение \\
+Сервис 1 недоступен (нет соединения) & \texttt{503 Service Unavailable} \\
+Истёк таймаут & \texttt{504 Gateway Timeout} \\
+Ошибка TLS, 5xx, некорректный XML в ответе & \texttt{502 Bad Gateway} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Особенности развёртывания Spring на Payara}
+Payara --- полноценный сервер Jakarta EE со встроенными Jersey, Jackson, CDI (Weld) и JSF (Mojarra). Чтобы Spring-приложение работало корректно:
+\begin{itemize}
+  \item \texttt{WEB-INF/glassfish-web.xml}: \texttt{<class-loader delegate="false"/>} --- классы из WAR (Spring, Jackson нужных версий) имеют приоритет над библиотеками сервера; там же задан контекст \texttt{/api/v1}.
+  \item \texttt{WEB-INF/beans.xml} с \texttt{bean-discovery-mode="annotated"}: Mojarra активируется из-за JSF-классов в \texttt{spring-web} и требует CDI; при режиме \texttt{none} развёртывание падало с ошибкой «CDI is not available».
+  \item В WAR включён \texttt{jackson-dataformat-yaml}: иначе при сканировании классов возникал \texttt{VerifyError} из-за несовместимой версии \texttt{YAMLFactory} в сервере.
+\end{itemize}
+
+% ==========================================
+\section{Клиентское приложение (Spring MVC + Thymeleaf)}
+
+Клиент --- отдельное веб-приложение, которое обращается к сервисам только по HTTPS через их REST API (общего кода и общей БД с сервисами нет). HTML формируется на сервере шаблонами Thymeleaf.
+
+\subsection{Возможности}
+\begin{itemize}
+  \item \textbf{Коллекция:} форма из 13 фильтров (все 12 полей и «участников не меньше»), сортировка по нескольким полям с выбором направления (строки добавляются по мере заполнения, до всех 12 полей), номер и размер страницы, навигация по страницам. Под формой показывается фактический запрос к сервису.
+  \item \textbf{Карточка группы:} описание связным текстом и таблица свойств; кнопки изменения, удаления и операций Grammy.
+  \item \textbf{Создание и редактирование:} формы со всеми полями, включая вложенные фронтмена и локацию; пустое необязательное поле означает «не задано» (элемент не передаётся).
+  \item \textbf{Спецоперации:} сумма участников (предложением), поиск по префиксу и уникальные фронтмены (таблицами).
+  \item \textbf{Grammy:} удаление участника и награждение с выбором жанра.
+  \item \textbf{Ошибки:} любой ответ сервиса с кодом не 2xx разбирается из \texttt{<error>} и показывается баннером с понятным заголовком по коду (400, 404, 422, 502--504 и т.\,д.), пояснением и сообщением самого сервиса; сетевые и TLS-ошибки выводятся как «сервис недоступен». Клиент намеренно \textbf{не} дублирует валидацию: введённые значения отправляются как есть, поэтому ошибки валидации на стороне сервиса видны пользователю.
+\end{itemize}
+
+\subsection{Снимки экрана}\label{sec:shots}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{img/list.png}
+\caption{Коллекция: фильтр, сортировка по двум полям, 3 записи на странице}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{img/card.png}
+\caption{Карточка группы в виде текста и таблицы}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{img/form422.png}
+\caption{Сообщение о невалидных данных (422) при создании группы}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{img/error.png}
+\caption{Сообщение о неверном формате параметра фильтра (400)}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{img/special.png}
+\caption{Поиск групп по началу названия}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{img/award.png}
+\caption{Успешное награждение Grammy}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{img/remove400.png}
+\caption{Отказ Grammy Service: у группы один участник (400)}
+\end{figure}
+
+% ==========================================
+\section{HTTPS и перенаправление с HTTP}
+
+\subsection{Сертификаты}
+Скрипт \texttt{deploy/gen-certs.sh} создаёт утилитой \texttt{keytool} самоподписанные сертификаты RSA 2048 (SAN: \texttt{localhost}, \texttt{127.0.0.1}, имена Helios) и хранилища PKCS\#12:
+\begin{itemize}
+  \item \texttt{musicband.p12} --- ключ Tomcat; \texttt{grammy.p12} --- ключ Payara (импортируется в \texttt{keystore.p12} домена под псевдонимом \texttt{soa-lab2} и назначается \texttt{http-listener-2});
+  \item \texttt{grammy-trust.p12} --- доверенный сертификат сервиса 1 для Grammy Service;
+  \item \texttt{client-trust.p12} --- сертификаты обоих сервисов для клиента.
+\end{itemize}
+Сертификаты генерируются на Helios и в репозиторий не попадают.
+
+\subsection{Запрет HTTP и перенаправление}
+Перенаправление выполняется на двух уровнях.
+\begin{itemize}
+  \item \textbf{Шлюз \texttt{https-gate.py}.} Tomcat и Payara не умеют принимать на одном порту и TLS, и открытый HTTP: на запрос \texttt{http://host:40917/} Tomcat отвечает \texttt{400}, а Payara закрывает соединение. Поэтому публичные порты слушает небольшой шлюз на Python (только стандартная библиотека), а серверы приложений слушают только \texttt{127.0.0.1}. Шлюз смотрит на первый байт соединения: \texttt{0x16} (начало TLS ClientHello) --- соединение без расшифровки передаётся Tomcat/Payara, TLS по-прежнему завершает сам сервер приложений; любой другой байт означает открытый HTTP --- шлюз читает заголовки и отвечает \texttt{302} на \texttt{https://<хост>:<HTTPS-порт><путь>}. Так перенаправляются и обращения на HTTP-порты (40918, 42080), и \texttt{http://} на HTTPS-порты (40917, 42081). Данные приложений по HTTP не отдаются.
+  \item \textbf{Контейнер.} Во всех приложениях (\texttt{web.xml}) задано ограничение \texttt{<transport-guarantee>CONFIDENTIAL</transport-guarantee>} на \texttt{/*}: даже если HTTP-запрос дойдёт до внутреннего HTTP-коннектора, контейнер не передаст его приложению, а ответит \texttt{302} на HTTPS. Пути вне приложений обслуживает корневое приложение \texttt{root-redirect} с тем же ограничением.
+\end{itemize}
+
+\begin{lstlisting}[caption={Проверка перенаправления}]
+$ curl -i http://helios.cs.ifmo.ru:40917/client/bands
+HTTP/1.1 302 Found
+Location: https://helios.cs.ifmo.ru:40917/client/bands
+
+$ curl -i http://helios.cs.ifmo.ru:40918/api/v1/bands
+HTTP/1.1 302 Found
+Location: https://helios.cs.ifmo.ru:40917/api/v1/bands
+
+$ curl -i http://helios.cs.ifmo.ru:42081/whatever
+HTTP/1.1 302 Found
+Location: https://helios.cs.ifmo.ru:42081/whatever
+\end{lstlisting}
+
+
+% ==========================================
+\section{Заключение}
+
+В ходе работы реализованы оба веб-сервиса из спецификации лабораторной работы №1 и клиентское приложение:
+\begin{itemize}
+  \item MusicBand Service на Spring MVC в Tomcat: CRUD, фильтрация по всем полям, сортировка по любой комбинации полей, пагинация, три спецоперации, коды ошибок 400/404/422 в XML;
+  \item Grammy Service на Spring MVC в Payara, вызывающий MusicBand Service по HTTPS с проверкой сертификата и корректным отображением ошибок вызываемого сервиса;
+  \item клиент на Spring MVC + Thymeleaf, покрывающий весь API, выводящий данные абзацами и таблицами и сообщающий об ошибках сервисов;
+  \item доступ только по HTTPS с самоподписанными сертификатами и автоматическим перенаправлением любых HTTP-запросов;
+  \item воспроизводимое развёртывание на Helios одним скриптом.
+\end{itemize}
+Соответствие спецификации подтверждено 92 автоматическими контрактными проверками на Helios.
+
+Исходный код: репозиторий \texttt{soa\_labs}, каталоги \texttt{services/}, \texttt{deploy/}, \texttt{tests/}.
+
+\end{document}
